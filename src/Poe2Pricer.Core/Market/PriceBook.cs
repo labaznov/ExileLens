@@ -52,6 +52,21 @@ public sealed class PriceBook(string league)
     public Price? Find(string nameEn) =>
         byName.GetValueOrDefault(nameEn) is { } p ? p with { ExaltedPerDivine = ExaltedPerDivine, ChaosPerDivine = ChaosPerDivine } : null;
 
+    // Keep distinct bases and corruption states before the overlay picks its most common
+    // variant. An ambiguous reference is never promoted to an instant-buyout estimate.
+    private readonly Dictionary<(string Name, string Base, string? Variant, bool Corrupted), (decimal Divine, DateTimeOffset At)> references = [];
+
+    public CheckerQuote? Reference(JsonObject item, DateTimeOffset now)
+    {
+        if (item["rarity"]?.ToString().Equals("unique", StringComparison.OrdinalIgnoreCase) != true
+            || item["name"]?.ToString() is not { Length: > 0 } name
+            || (item["baseType"] ?? item["typeLine"])?.ToString() is not { Length: > 0 } type
+            || !references.TryGetValue((name, type, item["variant"]?.ToString(), item["corrupted"]?.GetValue<bool>() == true), out var row)
+            || row.Divine <= 0 || !CheckerCache.Fresh(row.At, now))
+            return null;
+        return new CheckerQuote(new(ExaltedPerDivine, ChaosPerDivine), row.Divine, 0, false) { Source = CheckerSource.Ninja };
+    }
+
     public IEnumerable<string> Names => byName.Keys;
 
     // Item art per exchange item (poe.ninja path below web.poecdn.com) and its category, for
@@ -190,12 +205,25 @@ public sealed class PriceBook(string league)
     // Runemastered and Runeforged variants share name and art with the plain unique but do
     // not come from rituals; corrupted ones neither. Of the remaining
     // variants the one with the most offers counts.
-    public void AddUniques(JsonNode json, string category)
+    public void AddUniques(JsonNode json, string category, DateTimeOffset? fetched = null)
     {
         if (Empty(json))
             return;
         var (toDivine, exPerDiv) = Rates(json);
         UseRate(json, exPerDiv, category == "Currency");
+        if (category.StartsWith("Unique", StringComparison.Ordinal))
+        {
+            var at = fetched ?? DateTimeOffset.UtcNow;
+            foreach (var line in json["lines"]!.AsArray().OfType<JsonObject>())
+            {
+                if (line["name"]?.ToString() is not { Length: > 0 } name || line["baseType"]?.ToString() is not { Length: > 0 } type)
+                    continue;
+                var key = (name, type, line["variant"]?.ToString(), line["corrupted"]?.GetValue<bool>() == true);
+                decimal value = line["primaryValue"]?.GetValue<decimal>() ?? 0;
+                if (!references.TryAdd(key, (value * toDivine, at)))
+                    references[key] = default;
+            }
+        }
         var plain = json["lines"]!
             .AsArray()
             .Select(l => l!)

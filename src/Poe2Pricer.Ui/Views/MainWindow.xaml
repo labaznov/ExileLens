@@ -935,6 +935,212 @@
         </StackPanel>
         </ScrollViewer>
       </TabItem>
+      <TabItem Header="{views:Text TabChecker}" Style="{StaticResource Tab}">
+        <Grid Margin="1,10,1,6" DataContext="{Binding Checker}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="326"/>
+          </Grid.ColumnDefinitions>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+          </Grid.RowDefinitions>
+          <Grid Grid.ColumnSpan="2" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="1.25*"/>
+              <ColumnDefinition Width="90"/>
+              <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Style="{StaticResource Input}" IsEnabled="{Binding Idle}" ToolTip="{views:Text CheckerAccount}"
+                     Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" x:Name="checkerAccount"/>
+            <Button Grid.Column="1" Style="{StaticResource PlainButton}" Content="{views:Text CheckerLoad}" Margin="6,0,10,0"
+                    Command="{Binding LoadCommand}"/>
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Selected}"
+                      IsEnabled="{Binding Idle}" ToolTip="{views:Text CheckerTab}"/>
+            <ComboBox Grid.Column="3" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" Margin="6,0"
+                      ToolTip="{views:Text CheckerSize}" IsEnabled="{Binding Idle}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate><TextBlock><Run Text="{Binding Mode=OneWay}"/>×<Run Text="{Binding Mode=OneWay}"/></TextBlock></DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="4" Style="{StaticResource SaveButton}" Margin="0" Content="{views:Text CheckerCheck}" Command="{Binding CheckCommand}"/>
+          </Grid>
+          <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Field}">
+            <Grid>
+              <TextBlock Text="{views:Text CheckerIntro}" MaxWidth="310" TextAlignment="Center"
+                         HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Side}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+              <ScrollViewer x:Name="checkerScroll" Focusable="False">
+                <ScrollViewer.Style>
+                  <Style TargetType="ScrollViewer">
+                    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+                    <Setter Property="VerticalScrollBarVisibility" Value="Disabled"/>
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding Enlarged}" Value="True">
+                        <Setter Property="HorizontalScrollBarVisibility" Value="Auto"/>
+                        <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </ScrollViewer.Style>
+              <Viewbox Stretch="Uniform" Margin="6">
+                <ItemsControl x:Name="checkerItems" Width="{Binding Side}" Height="{Binding Side}" ItemsSource="{Binding Tiles}">
+                  <ItemsControl.Background>
+                    <DrawingBrush TileMode="Tile" Viewport="0,0,52,52" ViewportUnits="Absolute">
+                      <DrawingBrush.Drawing>
+                        <GeometryDrawing Brush="#090F19" Geometry="M 0,0 L 52,0 52,52 0,52 Z">
+                          <GeometryDrawing.Pen><Pen Brush="#34424C" Thickness="1"/></GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                      </DrawingBrush.Drawing>
+                    </DrawingBrush>
+                  </ItemsControl.Background>
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                      <Setter Property="Canvas.Left" Value="{Binding Left}"/>
+                      <Setter Property="Canvas.Top" Value="{Binding Top}"/>
+                    </Style>
+                  </ItemsControl.ItemContainerStyle>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Border Width="{Binding Width}" Height="{Binding Height}" Background="#141831" BorderBrush="{Binding Colour}"
+                              BorderThickness="2.5" ToolTip="{Binding Detail}" ToolTipService.InitialShowDelay="100">
+                        <Grid>
+                          <Image Source="{Binding Image}" Stretch="Uniform"/>
+                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" Margin="2,6" FontSize="10">
+                            <TextBlock.Style>
+                              <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding Image}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                              </Style>
+                            </TextBlock.Style>
+                          </TextBlock>
+                          <Border HorizontalAlignment="Right" VerticalAlignment="Top" Background="#CC000000">
+                            <TextBlock Text="{Binding Count}" FontWeight="Bold" Foreground="{StaticResource Accent}" FontSize="12"/>
+                          </Border>
+                          <Border Background="#DE000000" Height="19" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                            <Viewbox StretchDirection="DownOnly" Margin="2,0">
+                              <TextBlock Text="{Binding Price}" FontSize="15" FontWeight="Bold" Foreground="White"/>
+                            </Viewbox>
+                          </Border>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Viewbox>
+              </ScrollViewer>
+            </Grid>
+          </Border>
+          <ScrollViewer Grid.Row="1" Grid.Column="1" Margin="12,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+              <ListBox ItemsSource="{Binding DataContext.Settings.Units, RelativeSource={RelativeSource AncestorType=TabControl}}"
+                       SelectedItem="{Binding Unit}" Background="Transparent" BorderThickness="0" Margin="0,0,0,10">
+                <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem">
+                    <Setter Property="Template">
+                      <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                          <Border x:Name="unit" Margin="2,0" Padding="0,5" BorderThickness="1" BorderBrush="{StaticResource Line}" Background="{StaticResource Field}">
+                            <ContentPresenter HorizontalAlignment="Center"/>
+                          </Border>
+                          <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                              <Setter TargetName="unit" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                              <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                            </Trigger>
+                          </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                      </Setter.Value>
+                    </Setter>
+                    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                  </Style>
+                </ListBox.ItemContainerStyle>
+              </ListBox>
+              <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,0,0,8"/>
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Button Style="{StaticResource PlainButton}" Margin="0" Command="{Binding StopCommand}" Content="{views:Text CheckerStop}"/>
+                <CheckBox x:Name="checkerZoom" IsChecked="{Binding Enlarged}" Content="{views:Text CheckerZoom}" Style="{StaticResource Check}" Margin="12,0,0,0"/>
+              </StackPanel>
+              <StackPanel DataContext="{Binding DataContext.Settings, RelativeSource={RelativeSource AncestorType=TabControl}}">
+                <GroupBox Header="{views:Text CheckerFrames}" Style="{StaticResource Section}">
+                  <ItemsControl x:Name="checkerBands" ItemsSource="{Binding Checker.Bands}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel Style="{StaticResource Row}">
+                          <Border Width="20" Height="20" Margin="0,0,10,0" BorderBrush="{Binding Colour}" BorderThickness="2"/>
+                          <TextBlock Width="102" Text="{Binding Label}" Style="{StaticResource RowText}"/>
+                          <TextBox Width="72" Style="{StaticResource Input}" Text="{Binding Amount, UpdateSourceTrigger=PropertyChanged}"
+                                   views:Field.Invalid="{Binding Invalid}"/>
+                          <ComboBox Width="72" Margin="8,0,0,0" SelectedItem="{Binding Unit}"
+                                    ItemsSource="{Binding DataContext.Units, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </GroupBox>
+                <StackPanel Style="{StaticResource Row}">
+                  <TextBlock Text="{views:Text CheckerTolerance}" Style="{StaticResource RowText}" Margin="0,0,10,0"/>
+                  <TextBox x:Name="checkerTolerance" Width="62" Style="{StaticResource Input}"
+                           Text="{Binding Checker.Tolerance, UpdateSourceTrigger=PropertyChanged}" views:Field.Invalid="{Binding Checker.Invalid}"/>
+                  <TextBlock Text="%" Style="{StaticResource RowText}" Margin="5,0,0,0"/>
+                </StackPanel>
+              </StackPanel>
+              <TextBlock Text="{views:Text CheckerHint}" Style="{StaticResource Hint}" Margin="0,10,0,0"/>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </TabItem>
+      <TabItem Header="Kay" Style="{StaticResource Tab}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="3,10,3,5">
+          <StackPanel DataContext="{Binding Kay}">
+            <DockPanel Margin="0,3,0,12">
+              <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Hint}" Margin="0">
+                <Hyperlink NavigateUri="https://github.com/labaznov/poe2-kay-filters/releases" RequestNavigate="OpenLink"
+                           Foreground="{StaticResource Accent}">labaznov/poe2-kay-filters ↗</Hyperlink>
+              </TextBlock>
+              <TextBlock FontWeight="SemiBold" Foreground="{StaticResource Text}" FontSize="18" Text="{views:Text KayTitle}"/>
+            </DockPanel>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Field}">
+              <StackPanel>
+                <StackPanel Margin="16,13">
+                  <TextBlock Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="16" Text="Kay Endgame"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="{views:Text KayNormal}" HorizontalAlignment="Left"/>
+                </StackPanel>
+                <Border Background="{StaticResource Line}" Height="1" Margin="16,0"/>
+                <StackPanel Margin="16,13">
+                  <TextBlock Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="16" Text="Kay Endgame Strict"/>
+                  <TextBlock Style="{StaticResource Hint}" Text="{views:Text KayStrict}" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+            <TextBlock Text="{views:Text KayAudio}" Margin="0,10,0,0" Foreground="{StaticResource Text}"/>
+            <StackPanel Orientation="Horizontal" Margin="0,15,0,10">
+              <Button x:Name="kayInstall" Command="{Binding Install}" Style="{StaticResource SaveButton}" Width="Auto" Height="36"
+                      Padding="18,0" Content="{views:Text KayInstall}"/>
+              <Button x:Name="kayUpdate" Command="{Binding Update}" Style="{StaticResource PlainButton}" Width="Auto" Height="36"
+                      Padding="18,0" Content="{views:Text KayUpdate}" Margin="10,0,0,0"/>
+            </StackPanel>
+            <TextBlock x:Name="kayStatus" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{StaticResource Accent}"/>
+            <Border Background="{StaticResource Line}" Height="1" Margin="0,18,0,13"/>
+            <TextBlock Text="{views:Text KayFolder}" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+            <TextBlock Text="{Binding Folder}" Style="{StaticResource Hint}" HorizontalAlignment="Left"/>
+            <TextBlock Text="{views:Text KayHelp}" Style="{StaticResource Hint}" Margin="0,12,0,4" HorizontalAlignment="Left" FontSize="13"/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
     </TabControl>
     </Grid>
   </DockPanel>

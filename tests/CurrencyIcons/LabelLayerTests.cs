@@ -27,6 +27,17 @@ internal static class LabelLayerTests
                 failures++;
         }
 
+        KayTests.Run(Check);
+        CheckerSettingsTests.Run(Check);
+        CheckerViewTests.Run(Check);
+        CheckerCacheTests.Run(Check);
+        CheckerReferenceTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        CheckerPreviewTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        CheckerScheduleTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        CheckerQuoteTests.Run(Check);
+        CheckerGridTests.Run(Check);
+        CheckerMatchTests.Run(Check);
+        CheckerTradeTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
         var price = new Label(new Box(0, 0, 70, 70), "2.5 div", null, "div", Tier.Divine, true);
         foreach (var unit in new[] { "ex", "chaos" })
         {
@@ -188,6 +199,10 @@ internal static class LabelLayerTests
             Check("F3 §1 Window and tray identify the portable release", window.Title == "Exile Lens"
                 && AppInfo.NameAndVersion == $"Exile Lens v{AppInfo.Version}" && AppInfo.UserAgent.StartsWith("ExileLens/"));
             Check("F3 §1 Updates cross the previous Ritual version", UpdateCheck.Newer("1.6.1-ritual.22", "v" + AppInfo.Version));
+            Check("R23 §1 The tested client and its hotfix skip the hint while the next patch warns",
+                AppInfo.SameGamePatch("1.0.1", AppInfo.TestedGameVersion)
+                && AppInfo.SameGamePatch("1.0.1a", AppInfo.TestedGameVersion)
+                && !AppInfo.SameGamePatch("1.0.2", AppInfo.TestedGameVersion));
             Check("F3 §2 The title uses a distinct turquoise lens colour",
                 Poe2Pricer.Ui.Theme.Current.Accent.G > Poe2Pricer.Ui.Theme.Current.Accent.R);
             var currency = window.FindName("currencySize") as ComboBox;

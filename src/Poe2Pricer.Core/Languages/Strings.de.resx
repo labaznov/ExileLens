@@ -930,4 +930,148 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
   <data name="RunesNotSaved" xml:space="preserve">
     <value>Die Runen-Klassen konnten nicht geschrieben werden: {0}</value>
   </data>
+  <data name="TabChecker" xml:space="preserve">
+    <value>Preischeck</value>
+  </data>
+  <data name="CheckerFrames" xml:space="preserve">
+    <value>Rahmen für das Verkaufsfach</value>
+  </data>
+  <data name="CheckerTolerance" xml:space="preserve">
+    <value>Toleranz für seltene Gegenstände</value>
+  </data>
+  <data name="InvalidChecker" xml:space="preserve">
+    <value>Bitte Beträge und Toleranz (0–100 %) im Preischeck prüfen</value>
+  </data>
+  <data name="CheckerGreen" xml:space="preserve">
+    <value>Grün ab</value>
+  </data>
+  <data name="CheckerGold" xml:space="preserve">
+    <value>Gold ab</value>
+  </data>
+  <data name="CheckerOrange" xml:space="preserve">
+    <value>Orange ab</value>
+  </data>
+  <data name="CheckerRed" xml:space="preserve">
+    <value>Rot ab</value>
+  </data>
+  <data name="CheckerAccount" xml:space="preserve">
+    <value>Konto mit #Nummer</value>
+  </data>
+  <data name="CheckerLoad" xml:space="preserve">
+    <value>Fächer suchen</value>
+  </data>
+  <data name="CheckerTab" xml:space="preserve">
+    <value>Öffentliches Fach</value>
+  </data>
+  <data name="CheckerSize" xml:space="preserve">
+    <value>Rastergröße</value>
+  </data>
+  <data name="CheckerCheck" xml:space="preserve">
+    <value>Prüfen</value>
+  </data>
+  <data name="CheckerStop" xml:space="preserve">
+    <value>Anhalten</value>
+  </data>
+  <data name="CheckerIntro" xml:space="preserve">
+    <value>Konto mit #Nummer eingeben, Fächer suchen, dann ein Fach und die Größe auswählen.</value>
+  </data>
+  <data name="CheckerResume" xml:space="preserve">
+    <value>Handelslimit · weiter in {0}</value>
+  </data>
+  <data name="CheckerNext" xml:space="preserve">
+    <value>Nächster Gegenstand in {0}</value>
+  </data>
+  <data name="CheckerHint" xml:space="preserve">
+    <value>Die Hintergrundprüfung dauert etwa 10 Minuten und läuft nach einer Handelspause automatisch weiter. Ange-Preise bleiben 15 Minuten im Cache. Zuerst werden Gegenstände ohne Preis geprüft, dann ≈ Richtwerte von poe.ninja. Die Zahl in der Ecke zeigt die Anbieter. Quelle und Details beim Überfahren.</value>
+  </data>
+  <data name="CheckerNinja" xml:space="preserve">
+    <value>poe.ninja ohne individuelle Werte</value>
+  </data>
+  <data name="CheckerCached" xml:space="preserve">
+    <value>Ange (Cache)</value>
+  </data>
+  <data name="CheckerLoading" xml:space="preserve">
+    <value>Suche öffentliche Angebote…</value>
+  </data>
+  <data name="CheckerEmpty" xml:space="preserve">
+    <value>Keine Angebote gefunden. Liga, Konto und Fachpreis prüfen.</value>
+  </data>
+  <data name="CheckerReload" xml:space="preserve">
+    <value>Liga geändert. Fächer neu laden.</value>
+  </data>
+  <data name="CheckerPartial" xml:space="preserve">
+    <value>Unvollständige Ergebnisse</value>
+  </data>
+  <data name="CheckerStopped" xml:space="preserve">
+    <value>Angehalten</value>
+  </data>
+  <data name="CheckerFailed" xml:space="preserve">
+    <value>Handelsergebnisse konnten nicht geladen werden. Später erneut versuchen.</value>
+  </data>
+  <data name="CheckerExpanded" xml:space="preserve">
+    <value>Erweiterte Suche nach Typ oder ohne Wertefilter beim einzigartigen Gegenstand</value>
+  </data>
+  <data name="CheckerSellers" xml:space="preserve">
+    <value>Anbieter: {0}</value>
+  </data>
+  <data name="CheckerZoom" xml:space="preserve">
+    <value>Zellen vergrößern</value>
+  </data>
+  <data name="KayTitle" xml:space="preserve">
+    <value>Beutefilter</value>
+  </data>
+  <data name="KayInstall" xml:space="preserve">
+    <value>Kay installieren</value>
+  </data>
+  <data name="KayUpdate" xml:space="preserve">
+    <value>Von GitHub aktualisieren</value>
+  </data>
+  <data name="KayNormal" xml:space="preserve">
+    <value>Zeigt auch kleinere Stapel von Währung und Materialien.</value>
+  </data>
+  <data name="KayStrict" xml:space="preserve">
+    <value>Blendet beim schnellen Farmen mehr Kleinfunde aus.</value>
+  </data>
+  <data name="KayAudio" xml:space="preserve">
+    <value>Beide Filter nutzen dasselbe Kay-Soundpaket.</value>
+  </data>
+  <data name="KayReady" xml:space="preserve">
+    <value>Installation offline mit v2.0.3. Nur ein Klick auf Aktualisieren ruft GitHub auf.</value>
+  </data>
+  <data name="KayFolder" xml:space="preserve">
+    <value>Installationsordner</value>
+  </data>
+  <data name="KayHelp" xml:space="preserve">
+    <value>Wähle in den Einstellungen von PoE 2 einen Kay-Filter aus. Klicke nach einem Update auf den Pfeil neben dem Filter, um ihn neu zu laden.</value>
+  </data>
+  <data name="KaySuccess" xml:space="preserve">
+    <value>Kay v{0} mit beiden Filtern und Sounds installiert</value>
+  </data>
+  <data name="KayCurrent" xml:space="preserve">
+    <value>Kay v{0} ist bereits installiert</value>
+  </data>
+  <data name="KayNewer" xml:space="preserve">
+    <value>Die neuere Version Kay v{0} bleibt erhalten</value>
+  </data>
+  <data name="KayConflict" xml:space="preserve">
+    <value>Nichts geändert. Verschiebe oder benenne die geänderte Datei um und versuche es erneut — {0}</value>
+  </data>
+  <data name="KayFolderError" xml:space="preserve">
+    <value>Prüfe den Pfad zur Spielkonfiguration in den Einstellungen</value>
+  </data>
+  <data name="KayWriteError" xml:space="preserve">
+    <value>Prüfe die Schreibrechte und schließe geöffnete Filterdateien vor dem nächsten Versuch</value>
+  </data>
+  <data name="KayInvalid" xml:space="preserve">
+    <value>Kay-Dateien konnten nicht geprüft werden. Kein Update installiert.</value>
+  </data>
+  <data name="KayOffline" xml:space="preserve">
+    <value>Kay konnte nicht von GitHub geladen werden. Versuche es später erneut.</value>
+  </data>
+  <data name="KayChecking" xml:space="preserve">
+    <value>Prüfe die Version auf GitHub…</value>
+  </data>
+  <data name="KayInstalling" xml:space="preserve">
+    <value>Installiere Filter und Sounds…</value>
+  </data>
 </root>

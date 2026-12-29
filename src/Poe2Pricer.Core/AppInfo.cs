@@ -24,7 +24,7 @@ public static class AppInfo
     public static string Version { get; } =
         typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
-    // Name and version as shown to the user: "Exile Lens v2.0.0".
+    // Name and version as shown to the user: "Exile Lens v2.1.0".
     public static string NameAndVersion => $"{Name} v{Version}";
 
     // The game version this release was built and tested against, as the game's log names it
@@ -33,7 +33,7 @@ public static class AppInfo
     // Client.txt): the letter of a hotfix (0.5.5e, 0.5.5f: every two to three weeks, measured
     // 26.09.–08.11.2026) does not count, releases of the program come rarer than that, and a
     // hotfix seldom moves a window.
-    public const string TestedGameVersion = "1.0.0";
+    public const string TestedGameVersion = "1.0.1";
 
     // Whether two game versions are the same patch but for the hotfix letter: "0.5.5f" and
     // "0.5.5g" are, "0.5.5f" and "0.5.6" are not.

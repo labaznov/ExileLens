@@ -15,6 +15,32 @@ class ReleaseTests(TestCase):
         version = ET.parse("Directory.Build.props").findtext(".//Version")
         self.assertRegex(version, r"^(?:[2-9]|\d{2,})\.\d+\.\d+$")
 
+    def test_client(self):
+        """R23 §2. Both release documents name the verified game patch."""
+        for document in ("README.md", "CHANGELOG.md"):
+            with self.subTest(document=document):
+                self.assertIn("Path of Exile 2 **1.0.1**", Path(document).read_text(encoding="utf-8"))
+
+    def test_release_identity(self):
+        """F4 §1. The Windows manifest and the documented download match this build."""
+        version = ET.parse("Directory.Build.props").findtext(".//Version")
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (2, 1, 0))
+        identity = ET.parse("src/Poe2Pricer.App/app.manifest").find(".//{*}assemblyIdentity")
+        self.assertEqual(identity.get("version"), version + ".0")
+        self.assertIn(f"ExileLens-{version}-win-x64.zip", Path("README.md").read_text(encoding="utf-8"))
+        self.assertIn(f"## {version} ", Path("CHANGELOG.md").read_text(encoding="utf-8"))
+
+    def test_public_features(self):
+        """F4 §2. Document the checker, manual updates and separate sound attribution."""
+        readme = Path("README.md").read_text(encoding="utf-8")
+        for text in ("12×12", "24×24", "15 minutes", "Ange", "Kay Endgame Strict", "Update from GitHub", "public account"):
+            with self.subTest(text=text):
+                self.assertIn(text, readme)
+        notices = Path("THIRD_PARTY_NOTICES.md").read_text(encoding="utf-8")
+        for text in ("poe2-kay-filters", "Kay Gaming", "Copyright (c) 2026 NeverSink"):
+            with self.subTest(text=text):
+                self.assertIn(text, notices)
+
     def test_identity(self):
         """F3 §1. Ship the new identity in every language and preserve the original profile."""
         document = (Path("data/guide") / "README.html").read_text(encoding="utf-8")

@@ -36,6 +36,26 @@ waystones and tablets. See [Trust](#trust) for network requests and local data. 
 |---|---|
 | <img src="data/guide/waystone.png" width="440" alt="Waystone tooltip with its live price from the trade site at the right end of the title bar"> | <img src="data/guide/tablet.png" width="440" alt="Overseer Tablet tooltip with its live price at the right end of the title bar"> |
 
+## New in 2.1.0
+
+### Price check
+
+1. List items in a public trade tab and allow time for indexing. Enter your **public account name** including its discriminator. Choose **Find tabs**, select a tab by name and set its size to **12×12** or **24×24**.
+2. Select **Check prices**. The grid uses the coordinates returned by Trade 2. Unlisted or missing results leave empty cells. Currency Exchange items are skipped. The tool never moves items or sets asking prices.
+3. Switch between Exalted, Chaos and Divine Orbs without repeating the search. Border thresholds and the default 10% roll tolerance are adjustable. Hover an estimate to see the comparison.
+
+Exile Lens starts with cached estimates from the last **15 minutes** and approximate poe.ninja values where available. It then compares instant buyouts at Ange, favouring items without a price. The estimate is the median of the five cheapest comparable offers from distinct sellers, excluding your account. Fewer sellers or broader matches get an ≈ mark. These estimates reflect asking prices. Actual sales may differ.
+
+The checker spreads fresh comparisons over roughly ten minutes, with up to 46 seconds between items. Small tabs may finish sooner. After a rate limit, the countdown shows when work will resume. You can minimize to the tray or stop the check.
+
+### Kay
+
+**Install Kay** installs Kay Endgame and Kay Endgame Strict with 42 shared voices from the bundled [Kay v2.0.3 pack](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.0.3). It works offline. **Update from GitHub** checks the latest Kay release and verifies the archive against its SHA-256 digest. Only that button requests filter updates. Modified files are protected.
+
+Choose a local Kay profile in the game settings. After updating the pack, use the reload arrow next to the filter. Online subscriptions stay separate.
+
+**По-русски** · Во вкладке «Прайсчекер» укажите публичное имя аккаунта, найдите торговую вкладку, выберите размер и запустите оценку. Во вкладке Kay кнопка «Установить Kay» добавляет оба фильтра и озвучку. За новой версией фильтров программа обращается только по кнопке «Обновить с GitHub».
+
 ## Features
 
 ### In the game
@@ -140,7 +160,7 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
    attestation. In PowerShell, set the path to the ZIP you downloaded.
 
    ```powershell
-   $zip = ".\ExileLens-2.0.0-win-x64.zip"
+   $zip = ".\ExileLens-2.1.0-win-x64.zip"
    Get-FileHash -Algorithm SHA256 $zip
    gh attestation verify $zip --repo labaznov/poe2pricer --signer-workflow labaznov/poe2pricer/.github/workflows/release.yml
    ```
@@ -176,14 +196,14 @@ investigate alerts before running the program. Automated checks cannot guarantee
 - `Alt+D` ("Force live price") at a waystone's or tablet's tooltip asks its price exactly as the
   item is, every value and every mod, past the profiles; also while the live price is switched
   off.
-- The settings window has five tabs: **Settings** (league, keys, automatic scan and its
+- The settings window has seven tabs. **Settings** (league, keys, automatic scan and its
   windows, price floor, the unit prices are written in — Exalted or Chaos, Divine from one
   Divine on — the live price at waystone and tablet tooltips and which trade listings count,
   start with Windows, language), **Rumours** (the community table of
   island rumours, your own ratings and notes, and the weight of each tier for the expedition
   tier), **Runes** (the runes of the remnant list and the class you give each, which colours
   the dot at the rune a row passes on), **Waystones** (profiles for the stash search and the trade site, and the
-  tolerance of the live price) and **Tablets** (the same per kind of tablet).
+  tolerance of the live price), **Tablets** (the same per kind of tablet), **Price check** (one public tab) and **Kay** (loot filters).
 - Waystones and tablets: put the mouse or the cursor on one; with the live price switched on
   in the settings, its price stands at the title bar after a moment (the marks are explained
   under Features). The search text of the tab goes into the search box of the stash tab and
@@ -224,7 +244,7 @@ All three keys can be changed in the settings window.
 - In the Standard league poe.ninja lists no prices for most uniques; they show "?".
 - Recognition relies on the game's current art and layout. A game update that changes a window
   may break it until the templates are updated. Each release names the game version it was
-  built and tested against (CHANGELOG); this one: Path of Exile 2 **1.0.0**. Waystone and
+  tested with (CHANGELOG). This local build was verified with Path of Exile 2 **1.0.1**. Waystone and
   tablet prices appear only while the inventory panel is on screen (inventory, stash, vendor,
   map device); loot on the ground is not priced. When the game
   runs another patch number (a hotfix letter does not count), the status line says so
@@ -285,9 +305,7 @@ Keep the `%LOCALAPPDATA%\poe2pricer` folder when upgrading.
 ## Trust
 
 What the program does and does not do, for anyone weighing whether to run it. The source is
-here, about 23,000 lines of C#; the files that talk to the network are
-`src/Poe2Pricer.Core/Market/*.cs`, `src/Poe2Pricer.Core/Rumours.cs` and
-`src/Poe2Pricer.App/Updates.cs`.
+here. Network requests are implemented in the market clients, Rumours.cs, KayRelease.cs and the app's update code.
 
 - It reads the game window (its client area, handed over by the desktop compositor through
   Windows.Graphics.Capture, which sends the game nothing; or, with "Capture the game window
@@ -295,17 +313,10 @@ here, about 23,000 lines of C#; the files that talk to the network are
   game's own settings file, for the popup size, the text size and the client's language, and
   the game's `logs\Client.txt`, only for the lines that name the area you enter, so that the
   rune chain can start anew with each map, and the one that names the game's version; nothing else of that file is read, kept or sent.
-- It sends nothing about you. Its requests go to a fixed set of hosts, all HTTPS: poe.ninja (prices), web.poecdn.com (item art, only paths below that host whatever the
-  price answer names), poe.gnejs.app and docs.google.com (rumour ratings; the sheet download is
-  redirected to googleusercontent.com), api.github.com and github.com (the update check and the
-  update itself; the release files come from release-assets.githubusercontent.com), and
-  www.pathofexile.com (the trade site, for waystones, tablets and Expedition gems: a POST
-  with the query as JSON — profile values, item filters or a known gem type and filters —
-  then a GET for the listings, only
-  with the live price switched on in the settings, with `Alt+D`, or on "Refresh price" in the
-  Waystones or Tablets tab, within the limits the site states in its answers, and after a
-  failure only after a pause; without an account or session). An answer
-  is read up to 32 MB, except the update package, which Velopack downloads.
+- The overlay uses HTTPS for poe.ninja prices, web.poecdn.com artwork, poe.gnejs.app and Google Docs rumour ratings, GitHub releases and Trade 2 listings. The app can follow redirects to the providers' download hosts.
+- **Find tabs** sends the public account name you enter and the selected league to www.pathofexile.com. **Check prices** sends search filters for comparable items. These checks use public listings without a login or session cookie. The local checker cache stores estimates under hashed keys. The live trade setting for gem, tablet and waystone lookups is separate.
+- **Kay** writes two filter files, a Kay sound folder and a .exile-lens-kay.json receipt beside the game configuration file. The installer leaves the game configuration and subscriptions alone. A manual update reads the release metadata and Kay-Filters.zip from GitHub.
+
 - It reads two inputs beside the picture, both only to tell a choice from a cancel in the
   remnant list: Esc through a low-level keyboard hook (the hook is also how Alt+F works while
   the game has the focus; it compares every key with the three bound ones and passes
@@ -316,13 +327,13 @@ here, about 23,000 lines of C#; the files that talk to the network are
 - This fork distributes ZIPs only. The optional update notification can open the download page.
   Executables are unsigned. Verify each ZIP as described above.
 
-- The item art it downloads is the one place where data from the network meets a parser. It
+- Downloaded item art
   is decoded by the Windows Imaging Component, the decoder of the Explorer and the browsers,
   patched with Windows, not by the one OpenCV ships; and only after the file's header has
   passed (a PNG with an alpha channel, at most 1024 pixels a side).
 - The only step with administrator rights is installing the Windows text recognition with
   `dism.exe`, and it asks first.
-- What it keeps, all under `%LOCALAPPDATA%\poe2pricer`: your settings (with the waystone and
+- The app stores these files under `%LOCALAPPDATA%\poe2pricer`: your settings (with the waystone and
   tablet profiles), a log of its own
   doings, the price cache, the item art and the rumour table. No picture of your game is
   written unless you press the diagnostics key. A diagnosis is a picture of the game window and

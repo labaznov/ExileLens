@@ -92,6 +92,7 @@ public sealed class SettingsViewModel : ObservableObject
         divineIconBorder = settings.DivineIconBorder;
         highlightDefer = settings.HighlightDefer;
         deferAbove = Shown(settings.DeferAboveExalted);
+        Checker = new(settings.Checker);
         Switches = AutoSwitch.All.Select(a => new AutoSwitchViewModel(a, a.Get(settings))).ToArray();
         startWithWindows = settings.StartWithWindows;
         extendedDiagnostics = settings.ExtendedDiagnostics;
@@ -168,6 +169,7 @@ public sealed class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(Glance));
         OnPropertyChanged(nameof(Floor));
         OnPropertyChanged(nameof(DeferAbove));
+        Checker.Reworded();
     }
 
     // The language was chosen and saved by the window's list (MainViewModel): the next save
@@ -175,6 +177,7 @@ public sealed class SettingsViewModel : ObservableObject
     public void SetLanguage(string language) => settings = settings with { Language = language };
     // Likewise a hint closed with its "✕" (MainViewModel.CloseHint).
     public void SetHiddenHint(string hint) => settings = settings with { HiddenHint = hint };
+    public CheckerSettingsViewModel Checker { get; }
     public IReadOnlyList<string> Units { get; } = ["ex", "chaos", "div"];
     // The unit prices are written in below one divine (Settings.PriceUnit).
     public IReadOnlyList<string> PriceUnits { get; } = ["ex", "chaos"];
@@ -482,6 +485,11 @@ public sealed class SettingsViewModel : ObservableObject
         GlanceInvalid = !Seconds(Glance, out double check);
         FloorInvalid = !Number(Floor, out decimal floorValue);
         DeferInvalid = !Number(DeferAbove, out decimal threshold) || threshold < 0;
+        if (Checker.Read() is not { } checker)
+        {
+            report(StatusMessage.Error(Texts.Get("InvalidChecker")));
+            return false;
+        }
         if (DeferInvalid)
         {
             report(StatusMessage.Error(Texts.Get("InvalidDefer")));
@@ -532,6 +540,7 @@ public sealed class SettingsViewModel : ObservableObject
             DivineIconBorder = DivineIconBorder,
             HighlightDefer = HighlightDefer,
             DeferAboveExalted = threshold,
+            Checker = checker,
             StartWithWindows = StartWithWindows,
             ExtendedDiagnostics = ExtendedDiagnostics,
             TradeInPerson = TradeInPerson,

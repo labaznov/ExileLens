@@ -215,6 +215,10 @@ public static class Program
         // The player's own rune classes (runes-own.json beside the settings).
         pipeline.Runes.UseOwn(Settings.Folder, FileLog.Write);
         var model = new MainViewModel(settings, [], rumourBook, runes: pipeline.Runes);
+        CheckerBinding.Connect(model.Checker, trade, () => prices.Ready, pipeline.Icons,
+            catalog.Values.Where(i => i.Kind == "currency").Select(i => i.NameEn), Path.Combine(Settings.Folder, "checker-prices.json"), TimeProvider.System);
+        model.Checker.Prepare = prices.GetAsync;
+        model.Quit += () => model.Checker.StopCommand.Execute(null);
         // The game's version (Client.txt): logged, and a line of the window while its number is
         // not the one this release was tested with (AppInfo.TestedGameVersion; a hotfix letter
         // does not count) — a game update can change the windows the program reads. Closable;
@@ -522,6 +526,7 @@ public static class Program
                 CheckUpdates();
             if (prices.Apply(s))
             {
+                model.Checker.Refresh();
                 Status(Texts.Get("LoadingPrices"));
                 Report(prices.GetAsync());
             }

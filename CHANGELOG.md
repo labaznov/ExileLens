@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.0 · Public stash price checks and Kay filters
+
+- Check one public 12×12 or 24×24 trade tab. Compare similar instant buyouts from different sellers at Ange and display the results in Exalted, Chaos or Divine Orbs.
+- Reuse 15-minute estimates and show poe.ninja references while fresh comparisons run. The checker paces requests, shows a countdown and resumes after rate limits.
+- Install Kay Endgame and Kay Endgame Strict with 42 sounds offline. Manually update the pack from GitHub with SHA-256 verification and protection for edited files.
+- Verified with Path of Exile 2 **1.0.1**. The compatibility hint still appears for other patch numbers.
+
 ## 2.0.0 · Exile Lens
 
 - Ritual Fix is now Exile Lens. Run `ExileLens.exe` from the extracted Windows x64 ZIP. Existing settings and shortcuts for in-game actions are preserved.

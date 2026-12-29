@@ -59,6 +59,10 @@ public sealed class MainViewModel : ObservableObject
             },
             Report
         );
+        Checker = new CheckerViewModel(Settings.Checker);
+        Kay = new KayViewModel(settings.GameConfigFile);
+        Settings.Saved += s => Kay.Use(s.GameConfigFile);
+        Settings.Saved += _ => Checker.Refresh();
         Waystones = new WaystonesViewModel(settings.Waystones, Report, clock, storeWaystones ?? (w => (Core.Settings.LoadForSave() with { Waystones = w }).Save()));
         Settings.WaystonesSource = Waystones.Current;
         Tablets = new TabletsViewModel(settings.Tablets, Report, clock, storeTablets ?? (t => (Core.Settings.LoadForSave() with { Tablets = t }).Save()));
@@ -151,6 +155,8 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    public CheckerViewModel Checker { get; }
+    public KayViewModel Kay { get; }
     public SettingsViewModel Settings { get; }
     public RumoursViewModel Rumours { get; }
     public RunesViewModel Runes { get; }

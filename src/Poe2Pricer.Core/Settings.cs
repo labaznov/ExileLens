@@ -75,6 +75,8 @@ public sealed record Settings
     public bool HighlightDefer { get; init; } = true;
     public decimal DeferAboveExalted { get; init => field = value >= 0 ? value : 20; } = 20;
 
+    public Market.CheckerSettings Checker { get; init => field = value?.Valid() == true ? value : new(); } = new();
+
     // Start with Windows (Autostart); off by default.
     public bool StartWithWindows { get; init; }
 

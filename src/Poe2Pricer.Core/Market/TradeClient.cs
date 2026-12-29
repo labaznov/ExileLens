@@ -15,7 +15,7 @@ namespace Poe2Pricer.Core.Market;
 // (exalted, chaos, divine) and are reckoned in divine with poe.ninja's rates (the book at
 // hand). An answer is cached for CacheFor by its query: the same waystone hovered twice asks
 // once.
-public sealed class TradeClient : ITradePrices, IDisposable
+public sealed partial class TradeClient : ITradePrices, IDisposable
 {
     public const string Host = "https://www.pathofexile.com";
     public static readonly TimeSpan CacheFor = TimeSpan.FromMinutes(10);
@@ -302,11 +302,11 @@ public sealed class TradeClient : ITradePrices, IDisposable
         // How long the site's own block (Retry-After) still lasts; none given: a short pause.
         // Without a Retry-After the short pause is a block of its own: the next question waits
         // for it too, not only the one refused (review before 1.2.0).
-        public TimeSpan Blocked(TimeProvider clock)
+        public TimeSpan Blocked(TimeProvider clock, TimeSpan? fallback = null)
         {
             var now = clock.GetUtcNow();
             if (blockedUntil <= now)
-                blockedUntil = now + TimeSpan.FromSeconds(10);
+                blockedUntil = now + (fallback ?? TimeSpan.FromSeconds(10));
             return blockedUntil - now;
         }
 
@@ -346,6 +346,8 @@ public sealed class TradeClient : ITradePrices, IDisposable
             }
             if (headers.RetryAfter?.Delta is { } delta)
                 blockedUntil = clock.GetUtcNow() + delta;
+            else if (headers.RetryAfter?.Date is { } date)
+                blockedUntil = date;
         }
 
         private static DateTimeOffset Max(DateTimeOffset a, DateTimeOffset b) => a > b ? a : b;

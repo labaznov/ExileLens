@@ -64,7 +64,7 @@ public sealed class NinjaClient : IDisposable
 
     public async Task<string[]> LeaguesAsync(CancellationToken token = default)
     {
-        var json = await GetAsync("leagues", "/poe2/api/economy/leagues", n => n is JsonArray, token);
+        var (json, _) = await GetAsync("leagues", "/poe2/api/economy/leagues", n => n is JsonArray, token);
         return json.AsArray().Select(l => l!["name"]!.GetValue<string>()).ToArray();
     }
 
@@ -80,7 +80,7 @@ public sealed class NinjaClient : IDisposable
         var book = new PriceBook(league);
         var exchange = new Dictionary<string, JsonNode>();
         foreach (var type in ExchangeTypes)
-            exchange[type] = await GetAsync(
+            (exchange[type], _) = await GetAsync(
                 Path.Combine(league, type),
                 $"/poe2/api/economy/exchange/current/overview?league={Uri.EscapeDataString(league)}&type={type}",
                 Prices,
@@ -92,14 +92,14 @@ public sealed class NinjaClient : IDisposable
             book.AddExchange(exchange[type], type);
         foreach (var type in UniqueTypes)
         {
-            var json = await GetAsync(
+            var (json, fetched) = await GetAsync(
                 Path.Combine(league, type),
                 $"/poe2/api/economy/stash/current/item/overview?league={Uri.EscapeDataString(league)}&type={type}",
                 Prices,
                 token,
                 fresh
             );
-            book.AddUniques(json, type);
+            book.AddUniques(json, type, fetched);
         }
         // Every category empty: poe.ninja lists the league but has no prices for it.
         if (book.Count == 0)
@@ -163,12 +163,12 @@ public sealed class NinjaClient : IDisposable
 
     // shaped: what the caller can read. An answer that is JSON but something else (an error
     // object with status 200) is as unreadable as one that is no JSON.
-    private async Task<JsonNode> GetAsync(string key, string url, Func<JsonNode, bool> shaped, CancellationToken token, bool again = false)
+    private async Task<(JsonNode Data, DateTimeOffset Fetched)> GetAsync(string key, string url, Func<JsonNode, bool> shaped, CancellationToken token, bool again = false)
     {
         var file = Path.Combine(cacheDirectory, key + ".json");
         var cached = await ReadCacheAsync(file, token);
         if (cached is not null && !again && DateTimeOffset.UtcNow - cached.FetchedAt < MaxAge)
-            return JsonNode.Parse(cached.Body)!;
+            return (JsonNode.Parse(cached.Body)!, cached.FetchedAt);
 
         var wait = nextRequest - DateTimeOffset.UtcNow;
         if (wait > TimeSpan.Zero)
@@ -186,7 +186,7 @@ public sealed class NinjaClient : IDisposable
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !token.IsCancellationRequested)
         {
             // Offline or poe.ninja down: an old price is better than none.
-            return cached is not null ? JsonNode.Parse(cached.Body)! : throw Texts.Failure(m => new IOException(m, e), "NinjaNotReachable", url);
+            return cached is not null ? (JsonNode.Parse(cached.Body)!, cached.FetchedAt) : throw Texts.Failure(m => new IOException(m, e), "NinjaNotReachable", url);
         }
         using (response)
         {
@@ -200,7 +200,7 @@ public sealed class NinjaClient : IDisposable
                     await response.Content.ReadAsStringAsync(token)
                 );
             else if (cached is not null)
-                return JsonNode.Parse(cached.Body)!;
+                return (JsonNode.Parse(cached.Body)!, cached.FetchedAt);
             else
                 throw Texts.Failure(m => new IOException(m), "NinjaHttp", (int)response.StatusCode, url);
             // Read before it is kept: an answer that is no JSON (the page of a proxy or of a
@@ -216,14 +216,14 @@ public sealed class NinjaClient : IDisposable
                 read = null;
             }
             if (read is null || !shaped(read))
-                return cached is not null ? JsonNode.Parse(cached.Body)! : throw Texts.Failure(m => new IOException(m), "NinjaUnreadable", url);
+                return cached is not null ? (JsonNode.Parse(cached.Body)!, cached.FetchedAt) : throw Texts.Failure(m => new IOException(m), "NinjaUnreadable", url);
             // The copy for the next time; the answer counts whether or not it can be written.
             try
             {
                 await WriteCacheAsync(file, fresh, token);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-            return read;
+            return (read, fresh.FetchedAt);
         }
     }
 

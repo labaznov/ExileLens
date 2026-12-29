@@ -927,4 +927,148 @@ What GGG has said about third-party tools, with the sources, and what that means
   <data name="RunesNotSaved" xml:space="preserve">
     <value>The rune classes could not be written: {0}</value>
   </data>
+  <data name="TabChecker" xml:space="preserve">
+    <value>Price check</value>
+  </data>
+  <data name="CheckerFrames" xml:space="preserve">
+    <value>Frame thresholds · trade tab</value>
+  </data>
+  <data name="CheckerTolerance" xml:space="preserve">
+    <value>Rare item stat tolerance</value>
+  </data>
+  <data name="InvalidChecker" xml:space="preserve">
+    <value>Check the amounts and the tolerance (0–100%) on the Price check tab</value>
+  </data>
+  <data name="CheckerGreen" xml:space="preserve">
+    <value>Green from</value>
+  </data>
+  <data name="CheckerGold" xml:space="preserve">
+    <value>Gold from</value>
+  </data>
+  <data name="CheckerOrange" xml:space="preserve">
+    <value>Orange from</value>
+  </data>
+  <data name="CheckerRed" xml:space="preserve">
+    <value>Red from</value>
+  </data>
+  <data name="CheckerAccount" xml:space="preserve">
+    <value>Account including #number</value>
+  </data>
+  <data name="CheckerLoad" xml:space="preserve">
+    <value>Find tabs</value>
+  </data>
+  <data name="CheckerTab" xml:space="preserve">
+    <value>Public stash tab</value>
+  </data>
+  <data name="CheckerSize" xml:space="preserve">
+    <value>Grid size</value>
+  </data>
+  <data name="CheckerCheck" xml:space="preserve">
+    <value>Check prices</value>
+  </data>
+  <data name="CheckerStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="CheckerIntro" xml:space="preserve">
+    <value>Enter your account name, find tabs, then choose one tab and its size.</value>
+  </data>
+  <data name="CheckerResume" xml:space="preserve">
+    <value>Trade limit · resuming in {0}</value>
+  </data>
+  <data name="CheckerNext" xml:space="preserve">
+    <value>Next item in {0}</value>
+  </data>
+  <data name="CheckerHint" xml:space="preserve">
+    <value>A background check takes about 10 minutes and resumes automatically after a trade limit. Ange prices are cached for 15 minutes. Unpriced items are checked first, then ≈ estimates from poe.ninja. The corner number counts sellers. Hover for source and matching details.</value>
+  </data>
+  <data name="CheckerNinja" xml:space="preserve">
+    <value>poe.ninja without individual rolls</value>
+  </data>
+  <data name="CheckerCached" xml:space="preserve">
+    <value>Ange (cached)</value>
+  </data>
+  <data name="CheckerLoading" xml:space="preserve">
+    <value>Finding public listings…</value>
+  </data>
+  <data name="CheckerEmpty" xml:space="preserve">
+    <value>No priced public listings found. Check the league, account and public tab price.</value>
+  </data>
+  <data name="CheckerReload" xml:space="preserve">
+    <value>League changed. Find tabs again.</value>
+  </data>
+  <data name="CheckerPartial" xml:space="preserve">
+    <value>Partial results</value>
+  </data>
+  <data name="CheckerStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="CheckerFailed" xml:space="preserve">
+    <value>Could not read the trade results. Please try again later.</value>
+  </data>
+  <data name="CheckerExpanded" xml:space="preserve">
+    <value>Broader match by type or unique without roll limits</value>
+  </data>
+  <data name="CheckerSellers" xml:space="preserve">
+    <value>Sellers: {0}</value>
+  </data>
+  <data name="CheckerZoom" xml:space="preserve">
+    <value>Full-size cells</value>
+  </data>
+  <data name="KayTitle" xml:space="preserve">
+    <value>Loot filters</value>
+  </data>
+  <data name="KayInstall" xml:space="preserve">
+    <value>Install Kay</value>
+  </data>
+  <data name="KayUpdate" xml:space="preserve">
+    <value>Update from GitHub</value>
+  </data>
+  <data name="KayNormal" xml:space="preserve">
+    <value>Shows smaller stacks of currency and materials.</value>
+  </data>
+  <data name="KayStrict" xml:space="preserve">
+    <value>Hides more small drops for faster mapping.</value>
+  </data>
+  <data name="KayAudio" xml:space="preserve">
+    <value>Both filters use the same Kay voice pack.</value>
+  </data>
+  <data name="KayReady" xml:space="preserve">
+    <value>Install offline with v2.0.3. GitHub is checked only when you click Update.</value>
+  </data>
+  <data name="KayFolder" xml:space="preserve">
+    <value>Installation folder</value>
+  </data>
+  <data name="KayHelp" xml:space="preserve">
+    <value>Choose a Kay filter in PoE 2 in the game settings. After an update, click the reload arrow next to the filter.</value>
+  </data>
+  <data name="KaySuccess" xml:space="preserve">
+    <value>Kay v{0} installed with both filters and sounds</value>
+  </data>
+  <data name="KayCurrent" xml:space="preserve">
+    <value>Kay v{0} is already installed</value>
+  </data>
+  <data name="KayNewer" xml:space="preserve">
+    <value>Keeping the newer installation of Kay v{0}</value>
+  </data>
+  <data name="KayConflict" xml:space="preserve">
+    <value>No changes made. Rename or move the modified file and try again. File — {0}</value>
+  </data>
+  <data name="KayFolderError" xml:space="preserve">
+    <value>Check the game config path in Settings</value>
+  </data>
+  <data name="KayWriteError" xml:space="preserve">
+    <value>Check folder permissions and close any open filter files, then retry</value>
+  </data>
+  <data name="KayInvalid" xml:space="preserve">
+    <value>Kay files could not be verified. No update was installed.</value>
+  </data>
+  <data name="KayOffline" xml:space="preserve">
+    <value>Could not download Kay from GitHub. Try again later.</value>
+  </data>
+  <data name="KayChecking" xml:space="preserve">
+    <value>Checking the release on GitHub…</value>
+  </data>
+  <data name="KayInstalling" xml:space="preserve">
+    <value>Installing filters and sounds…</value>
+  </data>
 </root>
