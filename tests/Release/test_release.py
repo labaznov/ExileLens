@@ -71,6 +71,25 @@ class ReleaseTests(TestCase):
         self.assertTrue({16, 20, 24, 32, 48, 64, 128, 256}.issubset(sizes))
         self.assertEqual(ET.parse("src/Poe2Pricer.App/Poe2Pricer.App.csproj").findtext(".//ApplicationIcon"), "../../assets/ExileLens.ico")
 
+    def test_standalone_workflow(self):
+        """F5 §3. Scan and build only on the independent repository's main branch."""
+        workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")
+        guard = "github.repository == 'labaznov/ExileLens' && github.ref == 'refs/heads/main'"
+        self.assertEqual(re.findall(r"^    if: (github\.repository .*?)$", workflow, re.M), [guard, guard])
+
+    def test_standalone_downloads(self):
+        """F5 §2–3. New downloads keep the source of the original attestations visible."""
+        readme = Path("README.md").read_text(encoding="utf-8")
+        for text in ("https://github.com/labaznov/ExileLens/releases/latest",
+                     "https://github.com/labaznov/ExileLens/actions/workflows/release.yml",
+                     "--repo labaznov/poe2pricer --signer-workflow labaznov/poe2pricer/.github/workflows/release.yml"):
+            with self.subTest(text=text):
+                self.assertIn(text, readme)
+
+    def test_standalone_guide(self):
+        """F5 §3. The bundled guide links to the independent project."""
+        self.assertIn('href="https://github.com/labaznov/ExileLens"', Path("data/guide/README.html").read_text(encoding="utf-8"))
+
     def test_security(self):
         """§3. Require the release checks and pinned actions."""
         workflow = Path(".github/workflows/release.yml").read_text(encoding="utf-8")

@@ -51,7 +51,7 @@ from datetime import datetime, timezone
 NINJA = "https://poe.ninja"
 STATIC = "https://www.pathofexile.com/api/trade2/data/static"
 POECDN = "https://web.poecdn.com"
-AGENT = "poe2pricer catalog_update (+https://github.com/labaznov/poe2pricer)"
+AGENT = "poe2pricer catalog_update (+https://github.com/labaznov/ExileLens)"
 # Wie NinjaClient.ExchangeTypes und UniqueTypes.
 EXCHANGE = ["Ritual", "Currency", "Fragments", "Essences", "SoulCores", "Idols", "Runes", "Delirium",
             "Verisium", "Expedition", "Abyss", "Breach", "UncutGems", "LineageSupportGems"]

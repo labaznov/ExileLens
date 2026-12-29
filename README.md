@@ -1,11 +1,11 @@
 <p align="center"><img src="assets/ExileLens.svg" width="136" height="136" alt=""></p>
 <h1 align="center">Exile Lens</h1>
 <p align="center">Price overlay for Path of Exile 2 · Windows x64 · English / Deutsch / Русский</p>
-<p align="center"><a href="https://github.com/labaznov/poe2pricer/releases/latest"><strong>Download Exile Lens</strong></a> · <a href="#download-and-install">Verify &amp; install</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/labaznov/poe2pricer/actions/workflows/release.yml">Build checks</a></p>
+<p align="center"><a href="https://github.com/labaznov/ExileLens/releases/latest"><strong>Download Exile Lens</strong></a> · <a href="#download-and-install">Verify &amp; install</a> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://github.com/labaznov/ExileLens/actions/workflows/release.yml">Build checks</a></p>
 
 Exile Lens shows prices next to rewards as you play. In Ritual, **red** marks a valuable item you haven't deferred, **green** marks a deferred item, and **dashed red** warns that a deferred reward may disappear. Choose the value threshold in Settings.
 
-**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/poe2pricer/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
+**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Следующую версию скачайте вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
 
 <details>
 <summary>Preview the settings · Посмотреть настройки</summary>
@@ -15,9 +15,9 @@ Exile Lens shows prices next to rewards as you play. In Ritual, **red** marks a 
 
 </details>
 
-An unofficial community fork of [saxe78/poe2pricer 1.6.1](https://github.com/saxe78/poe2pricer) under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
+An independent community project based on [saxe78/poe2pricer 1.6.1](https://github.com/saxe78/poe2pricer) under the [MIT license](LICENSE). See [third-party notices](THIRD_PARTY_NOTICES.md).
 
-The overlay reads the Path of Exile 2 window and displays market prices. This fork improves Ritual
+The overlay reads the Path of Exile 2 window and displays market prices. Exile Lens improves Ritual
 recognition and rerolls, restores missing idol prices, and adds configurable currency icons, a red
 Divine border, and Ritual outlines based on defer status (above 20 ex by default). English Expedition
 gem rewards use cached trade listings. Live trade prices are on by default for new users.
@@ -152,12 +152,14 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
 
 ## Download and install
 
-1. Choose a ZIP from [this fork's releases](https://github.com/labaznov/poe2pricer/releases).
+1. Choose a ZIP from [Exile Lens releases](https://github.com/labaznov/ExileLens/releases).
    Most people should use `ExileLens-<version>-win-x64.zip`, which includes the runtime.
    The smaller `-framework-dependent.zip` requires the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Before opening the ZIP, compare its hash with the release's `SHA256SUMS.txt` and the public
    build log. With [GitHub CLI](https://cli.github.com/) you can also verify the GitHub build
-   attestation. In PowerShell, set the path to the ZIP you downloaded.
+   attestation. The four releases through 2.1.0 were copied byte for byte from the
+   [original build repository](https://github.com/labaznov/poe2pricer/releases). Verify their
+   ZIPs against the workflow that built them. In PowerShell, set the path to your download.
 
    ```powershell
    $zip = ".\ExileLens-2.1.0-win-x64.zip"
@@ -165,8 +167,14 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
    gh attestation verify $zip --repo labaznov/poe2pricer --signer-workflow labaznov/poe2pricer/.github/workflows/release.yml
    ```
 
+   For new builds produced here, use the new repository for both arguments.
+
+   ```powershell
+   gh attestation verify $zip --repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml
+   ```
+
    If verification fails, stop. Otherwise extract the whole archive into a new folder, close other
-   copies of Exile Lens or poe2pricer and run `ExileLens/ExileLens.exe`. The fork shares settings with the original
+   copies of Exile Lens or poe2pricer and run `ExileLens/ExileLens.exe`. Exile Lens shares settings with the original
    under `%LOCALAPPDATA%\poe2pricer`.
 
 3. The first start begins with a notice: what the program does and does not do, and that
@@ -298,7 +306,9 @@ front. If it stays, press `Alt+F`.
 
 ## Updates
 
-The optional version check looks at releases of this fork. ZIP copies do not install updates.
+Builds through 2.1.0 check the original repository. For the first update after the move,
+download the next version from [Exile Lens releases](https://github.com/labaznov/ExileLens/releases).
+Later builds check this repository when update notifications are enabled. ZIP copies do not install updates.
 Extract updates into a fresh folder. Older Ritual Fix builds share the same profile.
 Keep the `%LOCALAPPDATA%\poe2pricer` folder when upgrading.
 
@@ -324,7 +334,7 @@ here. Network requests are implemented in the market clients, Rumours.cs, KayRel
   through Windows.Gaming.Input, the way Windows presents controllers to any program (A and B,
   or Cross and Circle on a PlayStation pad; pads of other makes are not read). Presses count
   only while a remnant list is open; nothing is sent to the game or the pad, nothing is stored.
-- This fork distributes ZIPs only. The optional update notification can open the download page.
+- Exile Lens distributes ZIPs only. The optional update notification can open the download page.
   Executables are unsigned. Verify each ZIP as described above.
 
 - Downloaded item art
@@ -476,8 +486,8 @@ the licences of the libraries and fonts used.
 
 ## About the development
 
-The original author developed poe2pricer with Claude by Anthropic. This independent fork includes
-changes developed with OpenAI Codex. Please identify the fork version when reporting an issue and
+The original author developed poe2pricer with Claude by Anthropic. Exile Lens includes
+changes developed with OpenAI Codex. Please include the Exile Lens version when reporting an issue and
 keep private screenshots and diagnostics out of public reports.
 
 ## Licence

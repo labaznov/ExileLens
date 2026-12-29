@@ -11,7 +11,7 @@ permissions:
 jobs:
   scan:
     name: CodeQL (${{ matrix.language }})
-    if: github.repository == 'labaznov/poe2pricer' && github.ref == 'refs/heads/main'
+    if: github.repository == 'labaznov/ExileLens' && github.ref == 'refs/heads/main'
     strategy:
       fail-fast: false
       matrix:
@@ -70,7 +70,7 @@ jobs:
 
   build:
     name: Windows x64, NuGet audit and tests
-    if: github.repository == 'labaznov/poe2pricer' && github.ref == 'refs/heads/main'
+    if: github.repository == 'labaznov/ExileLens' && github.ref == 'refs/heads/main'
     runs-on: windows-2025
     timeout-minutes: 25
     steps:

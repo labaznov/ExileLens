@@ -28,9 +28,10 @@ if (args.Length == 0)
     if (matches.Length != 3 || matches.Any(i => i.Uncertain || i.CatalogId != (i.Column == 4 ? "Idol_of_the_Sycophant" : "Kalandras_Touch")))
         throw new InvalidDataException("F1 §2 unexpected recognition of the mirror rings or the deferred idol");
     Console.WriteLine("PASS F1 §2 Both mirror ring orientations and the inset idol");
-    if (!UpdateCheck.Repository.Equals("labaznov/poe2pricer") || !AppInfo.Repository.Equals(UpdateCheck.RepositoryPage))
-        throw new InvalidDataException("F1 §1 the portable build must identify its own fork");
-    Console.WriteLine("PASS F1 §1 The fork owns its update links");
+    if (!UpdateCheck.Repository.Equals("labaznov/ExileLens") || !AppInfo.Repository.Equals(UpdateCheck.RepositoryPage)
+        || AppInfo.ChangelogPage != UpdateCheck.RepositoryPage + "/blob/main/CHANGELOG.md")
+        throw new InvalidDataException("F5 §3 the portable build must use the independent repository");
+    Console.WriteLine("PASS F5 §3 Exile Lens owns its update links");
     // F2 §2. Exercise socket geometry and the shared Chaos icon without game captures or OCR.
     Draw("Chaos_Orb", 6);
     var helmetBox = FavoursLocator.CellBox(layout, 8, 0, 2, 2);

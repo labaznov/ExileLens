@@ -8,10 +8,11 @@ public static class AppInfo
 
     // What changed in each version, on github.com; the version number in the window header
     // links to it (opens in the browser on a click, the program itself requests nothing).
-    public const string ChangelogPage = "https://github.com/labaznov/poe2pricer/blob/main/CHANGELOG.md";
+    public const string ChangelogPage = Repository + "/blob/main/CHANGELOG.md";
 
     // The repository: where a site operator who sees the program in a log finds its author.
-    public const string Repository = "https://github.com/labaznov/poe2pricer";
+    public const string RepositoryName = "labaznov/ExileLens";
+    public const string Repository = "https://github.com/" + RepositoryName;
 
     // How every request of the program introduces itself (poe.ninja, poecdn, the trade site,
     // GitHub, the rumour sources): the program, its version and the repository, the form
