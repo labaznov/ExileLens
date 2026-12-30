@@ -1069,12 +1069,61 @@
                   </Style>
                 </ListBox.ItemContainerStyle>
               </ListBox>
-              <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,0,0,8"/>
+              <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Foreground="{StaticResource Accent}"/>
+              <TextBlock Text="{Binding Timer}" TextWrapping="Wrap" Foreground="{StaticResource Accent}" Margin="0,0,0,8"/>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                 <Button Style="{StaticResource PlainButton}" Margin="0" Command="{Binding StopCommand}" Content="{views:Text CheckerStop}"/>
                 <CheckBox x:Name="checkerZoom" IsChecked="{Binding Enlarged}" Content="{views:Text CheckerZoom}" Style="{StaticResource Check}" Margin="12,0,0,0"/>
               </StackPanel>
               <StackPanel DataContext="{Binding DataContext.Settings, RelativeSource={RelativeSource AncestorType=TabControl}}">
+                <Grid Margin="0,0,0,8" DataContext="{Binding Checker}">
+                  <Grid.Resources>
+                    <Style TargetType="RepeatButton">
+                      <Setter Property="Focusable" Value="False"/>
+                      <Setter Property="Delay" Value="400"/>
+                      <Setter Property="Interval" Value="90"/>
+                      <Setter Property="FontFamily" Value="Segoe UI Symbol"/>
+                      <Setter Property="FontSize" Value="10"/>
+                      <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                      <Setter Property="Template">
+                        <Setter.Value>
+                          <ControlTemplate TargetType="RepeatButton">
+                            <Border x:Name="step" Background="{StaticResource Field}" BorderBrush="{StaticResource Line}"
+                                    BorderThickness="{TemplateBinding BorderThickness}">
+                              <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="step" Property="Background" Value="{StaticResource Line}"/>
+                              </Trigger>
+                              <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="step" Property="Background" Value="{StaticResource Accent}"/>
+                                <Setter Property="Foreground" Value="{StaticResource OnAccent}"/>
+                              </Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Setter.Value>
+                      </Setter>
+                    </Style>
+                  </Grid.Resources>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="58"/>
+                    <ColumnDefinition Width="32"/>
+                    <ColumnDefinition Width="22"/>
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Text="{views:Text CheckerInterval}" Style="{StaticResource RowText}" TextWrapping="Wrap"/>
+                  <TextBox Grid.Column="1" x:Name="checkerInterval" Style="{StaticResource Input}" Height="36" TextAlignment="Center"
+                           Text="{Binding IntervalSeconds, Mode=OneWay}" MaxLength="3" AutomationProperties.Name="{views:Text CheckerInterval}"
+                           PreviewKeyDown="IntervalKey" LostFocus="IntervalCommit"/>
+                  <UniformGrid Grid.Column="2" Columns="1" Rows="2" Height="36">
+                    <RepeatButton x:Name="checkerIncrease" Content="▲" Click="IntervalStep" BorderThickness="0,1,1,1"
+                                  ToolTip="{views:Text CheckerIncrease}" AutomationProperties.Name="{views:Text CheckerIncrease}"/>
+                    <RepeatButton x:Name="checkerDecrease" Content="▼" Click="IntervalStep" BorderThickness="0,0,1,1"
+                                  ToolTip="{views:Text CheckerDecrease}" AutomationProperties.Name="{views:Text CheckerDecrease}"/>
+                  </UniformGrid>
+                  <TextBlock Grid.Column="3" Text="{views:Text Seconds}" Style="{StaticResource RowText}" Margin="6,0,0,0"/>
+                </Grid>
                 <GroupBox Header="{views:Text CheckerFrames}" Style="{StaticResource Section}">
                   <ItemsControl x:Name="checkerBands" ItemsSource="{Binding Checker.Bands}">
                     <ItemsControl.ItemTemplate>

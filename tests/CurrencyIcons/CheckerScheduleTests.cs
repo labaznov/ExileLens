@@ -3,6 +3,9 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
+using System.Windows;
+using System.Windows.Controls.Primitives;
+using TextBox = System.Windows.Controls.TextBox;
 using Poe2Pricer.App;
 using Poe2Pricer.Core;
 using Poe2Pricer.Core.Market;
@@ -18,12 +21,15 @@ internal static class CheckerScheduleTests
         using var icons = new IconStore(root.Path, fetch: false);
         if (Environment.GetEnvironmentVariable("EXILE_CHECKER_TIMER") is { Length: > 0 } path)
             await Preview(icons, root.Path, path);
+        await Layout(check, icons, root.Path, false);
+        await Layout(check, icons, root.Path, true);
+        await Adjust(check, icons, root.Path);
         await Pace(check, icons);
         await Limits(check, icons);
         await Discovery(check, icons);
         await Changes(check, icons);
         check("P3 §3 Every window language explains the check and both waits", Texts.Languages.All(l =>
-            Texts.In(l, "CheckerHint").Contains("10") && Texts.In(l, "CheckerNext", "00:17").Contains("00:17")
+            Texts.In(l, "CheckerHint").Contains("GGG") && Texts.In(l, "CheckerInterval").Length > 0 && Texts.In(l, "CheckerNext", "00:17").Contains("00:17")
             && Texts.In(l, "CheckerResume", "29:55").Contains("29:55")));
     }
 
@@ -47,32 +53,102 @@ internal static class CheckerScheduleTests
         }
     }
 
+    private static async Task Layout(Action<string, bool> check, IconStore icons, string folder, bool partial)
+    {
+        var model = new MainViewModel(new Settings(), ["League"], RumourBook.LoadCached(folder), store: _ => { });
+        using var tab = new Tab(icons, model.Checker, partial ? "Hardcore Conquerors of Wraeclast" : "Conquerors of Wraeclast");
+        await tab.Select(2, partial: partial);
+        tab.Site.Refusals[4] = 87;
+
+        (double Row, double Arrow) Position(string state)
+        {
+            var window = new MainWindow(model, "");
+            var picture = WindowPicture.Of(window, 5, partial ? 550 : double.PositiveInfinity);
+            if (!partial && Environment.GetEnvironmentVariable("EXILE_CHECKER_LAYOUT") is { Length: > 0 } path)
+                WindowPicture.Save(picture, Path.Combine(path, state + ".png"));
+            var panel = (UIElement)window.FindName("tabs");
+            double Top(string name) => ((UIElement)window.FindName(name)).TranslatePoint(new System.Windows.Point(), panel).Y;
+            return (Top("checkerZoom"), Top("checkerIncrease"));
+        }
+
+        (double Row, double Arrow) pause = default, limit = default;
+        tab.When("00:30", () => pause = Position("pause"));
+        tab.When("01:27", () => limit = Position("limit"));
+        await tab.View.CheckCommand.ExecuteAsync(null);
+        var done = Position("done");
+        check($"P5 §1 Stop row and arrows stay put (partial={partial}, pause={pause}, limit={limit}, done={done})",
+            pause.Row > 0 && pause.Arrow > pause.Row && pause == done && limit == done);
+    }
+
+    private static async Task Adjust(Action<string, bool> check, IconStore icons, string folder)
+    {
+        var model = new MainViewModel(new Settings(), ["League"], RumourBook.LoadCached(folder), store: _ => { });
+        var window = new MainWindow(model, "");
+        WindowPicture.Of(window, 5);
+        var up = window.FindName("checkerIncrease") as RepeatButton;
+        var down = window.FindName("checkerDecrease") as RepeatButton;
+        var field = window.FindName("checkerInterval") as TextBox;
+        check("P4 §2 Both arrows and the seconds field are present", up != null && down != null && field != null);
+        if (up == null || down == null || field == null)
+            return;
+
+        using var tab = new Tab(icons, model.Checker);
+        await tab.Select(3);
+        bool enabled = false;
+        tab.When("00:25", () =>
+        {
+            enabled = up.IsEnabled && down.IsEnabled && field.IsEnabled && !tab.View.Idle;
+            up.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+            tab.When("00:31", () => down.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+        });
+        await tab.View.CheckCommand.ExecuteAsync(null);
+        check("P4 §2 Live arrows extend the current pause then shorten the next one",
+            enabled && tab.Site.Starts.SequenceEqual([0, 31, 61]) && tab.Messages.Count(m => m.Contains("00:26")) == 3);
+
+        await tab.Select(6);
+        tab.When("00:20", () =>
+        {
+            field.SetCurrentValue(TextBox.TextProperty, "5");
+            field.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
+        });
+        await tab.View.CheckCommand.ExecuteAsync(null);
+        check("P4 §2 A shorter pause already elapsed continues immediately and sets the next gap",
+            tab.Site.Starts.TakeLast(3).SequenceEqual([61, 71, 76]));
+
+        await tab.Select(8);
+        tab.Site.Refusals[tab.Site.Events.Count + 1] = 87;
+        tab.When("01:26", () => down.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent)));
+        await tab.View.CheckCommand.ExecuteAsync(null);
+        check("P4 §3 The server deadline stays fixed and the next pause uses the new value",
+            tab.Site.Starts.TakeLast(3).SequenceEqual([76, 163, 167]));
+    }
+
     private static async Task Pace(Action<string, bool> check, IconStore icons)
     {
         using var tab = new Tab(icons);
         await tab.Select(14, duplicate: true);
         await tab.View.CheckCommand.ExecuteAsync(null);
-        check("P3 §1 Fourteen independent checks take about ten minutes with no initial or final pause",
-            tab.Site.Starts.SequenceEqual(Enumerable.Range(0, 14).Select(i => i * 46)) && tab.Clock.Seconds == 598);
+        check("P4 §1 Fourteen comparisons have thirteen default pauses",
+            tab.Site.Starts.SequenceEqual(Enumerable.Range(0, 14).Select(i => i * 30)) && tab.Clock.Seconds == 390);
         check("P3 §1 Equivalent cells share a price and a slot", tab.View.Tiles.Count == 15 &&
             tab.View.Tiles.All(t => t.Quote?.Divine == 7) && tab.Site.Starts.Count == 14);
-        check("P3 §3 The next item counts down alongside progress", tab.Messages.Any(m => m.Contains("2 / 15") && m.Contains("00:46"))
-            && tab.Messages.Any(m => m.Contains("00:45")) && tab.View.Status.EndsWith("15 / 15"));
+        check("P3 §3 The next item counts down alongside progress", tab.Messages.Any(m => m.Contains("2 / 15") && m.Contains("00:30"))
+            && tab.Messages.Any(m => m.Contains("00:29")) && tab.View.Status.EndsWith("15 / 15"));
         int before = tab.Clock.Seconds;
         await tab.View.CheckCommand.ExecuteAsync(null);
         check("P3 §1 A warm tab spends no time or requests", tab.Site.Starts.Count == 14 && tab.Clock.Seconds == before
             && tab.View.Tiles.All(t => t.Quote?.Source == CheckerSource.Cache));
         await tab.Select(17);
         await tab.View.CheckCommand.ExecuteAsync(null);
-        check("P3 §1 Three missing estimates wait only twice", tab.Site.Starts.TakeLast(3).SequenceEqual([598, 644, 690]));
+        check("P3 §1 Three missing estimates wait only twice", tab.Site.Starts.TakeLast(3).SequenceEqual([390, 420, 450]));
         using var full = new Tab(icons);
         await full.Select(31);
         await full.View.CheckCommand.ExecuteAsync(null);
-        check("P3 §1 A larger tab spreads its searches over ten minutes", full.Site.Starts.SequenceEqual(Enumerable.Range(0, 31).Select(i => i * 20)));
+        check("P4 §1 A larger tab also waits thirty seconds between comparisons", full.Site.Starts.SequenceEqual(Enumerable.Range(0, 31).Select(i => i * 30)));
         using var quad = new Tab(icons);
         await quad.Select(121);
         await quad.View.CheckCommand.ExecuteAsync(null);
-        check("P3 §1 A crowded tab cannot compress comparisons into a burst", quad.Site.Starts.Count == 121 && quad.Clock.Seconds == 720);
+        check("P3 §1 A crowded tab cannot compress comparisons into a burst", quad.Site.Starts.Count == 121 && quad.Clock.Seconds == 3600);
     }
 
     private static async Task Limits(Action<string, bool> check, IconStore icons)
@@ -84,23 +160,23 @@ internal static class CheckerScheduleTests
         bool held = false;
         tab.View.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == "Status" && tab.View.Status.Contains("29:54"))
+            if (e.PropertyName == nameof(tab.View.Timer) && tab.View.Timer.Contains("29:54"))
                 held = !tab.View.Idle && !tab.View.CheckCommand.CanExecute(null) && tab.View.StopCommand.CanExecute(null)
                     && tab.View.Tiles[0].Quote?.Divine == 7 && tab.View.Status.Contains("1 / 3");
         };
         await tab.View.CheckCommand.ExecuteAsync(null);
         check("P3 §2 Repeated 429 responses retry just the interrupted fetch after delta and date",
-            tab.Site.Events.SequenceEqual(["P0", "G0", "P46", "G46", "G1841", "G1912", "P1958", "G1958"]));
+            tab.Site.Events.SequenceEqual(["P0", "G0", "P30", "G30", "G1825", "G1896", "P1926", "G1926"]));
         check("P3 §3 A long wait counts down while completed prices and Stop stay available", held &&
             tab.Messages.Any(m => m.Contains("29:55")) && tab.Messages.Any(m => m.Contains("01:11")));
         check("P3 §3 Completion clears the timer and fills the remaining cells",
-            tab.View.Status.EndsWith("3 / 3") && tab.View.Idle && tab.View.Tiles.All(t => t.Quote?.Divine == 7));
+            tab.View.Status.EndsWith("3 / 3") && tab.View.Timer == "" && tab.View.Idle && tab.View.Tiles.All(t => t.Quote?.Divine == 7));
         using var local = new Tab(icons);
         local.Site.Rule = "2:93:60";
         await local.Select(2);
         await local.View.CheckCommand.ExecuteAsync(null);
         check("P3 §2 The client waits out a long local limit before sending", local.Site.Starts.SequenceEqual([0, 93])
-            && local.Messages.Any(m => m.Contains("00:47")) && local.View.Tiles[1].Quote?.Divine == 7);
+            && local.Messages.Any(m => m.Contains("01:03")) && local.View.Tiles[1].Quote?.Divine == 7);
         using var failed = new Tab(icons);
         failed.Site.Error = true;
         await failed.Select(1);
@@ -132,7 +208,7 @@ internal static class CheckerScheduleTests
     {
         using var tab = new Tab(icons);
         await tab.Select(2);
-        tab.When("00:45", () => tab.View.StopCommand.Execute(null));
+        tab.When("00:29", () => tab.View.StopCommand.Execute(null));
         await tab.View.CheckCommand.ExecuteAsync(null);
         check("P3 §4 Stop during spacing keeps completed prices and cancels pending cells", tab.Site.Starts.SequenceEqual([0])
             && tab.View.Tiles[0].Quote?.Divine == 7 && tab.View.Tiles[1].Price == "?" && tab.View.Status == Texts.Get("CheckerStopped"));
@@ -157,19 +233,19 @@ internal static class CheckerScheduleTests
         public CheckerViewModel View { get; }
         private readonly TradeClient trade;
 
-        public Tab(IconStore icons, CheckerViewModel? view = null)
+        public Tab(IconStore icons, CheckerViewModel? view = null, string league = "League")
         {
             View = view ?? new CheckerViewModel(new CheckerSettingsViewModel(new CheckerSettings()));
             View.Account = "Owner#724";
-            var book = new PriceBook("League");
+            var book = new PriceBook(league);
             book.UseCurrencyRate(JsonNode.Parse("""{"core":{"primary":"divine","rates":{"exalted":173,"chaos":9}}}""")!);
             Site = new Market(Clock);
             trade = new TradeClient(() => book, handler: Site, clock: Clock);
             CheckerBinding.Connect(View, trade, () => book, icons, [], schedule: Clock);
             View.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == "Status")
-                    Messages.Add(View.Status);
+                if (e.PropertyName is nameof(View.Status) or nameof(View.Timer))
+                    Messages.Add(View.Status + Environment.NewLine + View.Timer);
             };
         }
 
@@ -177,7 +253,7 @@ internal static class CheckerScheduleTests
         {
             void Trigger(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
             {
-                if (e.PropertyName != "Status" || !View.Status.Contains(text))
+                if (e.PropertyName != nameof(View.Timer) || !View.Timer.Contains(text))
                     return;
                 View.PropertyChanged -= Trigger;
                 action();
@@ -185,11 +261,11 @@ internal static class CheckerScheduleTests
             View.PropertyChanged += Trigger;
         }
 
-        public async Task Select(int count, bool duplicate = false)
+        public async Task Select(int count, bool duplicate = false, bool partial = false)
         {
             var listings = Enumerable.Range(0, count + (duplicate ? 1 : 0)).Select(i => Listing(i, i == count ? 0 : i)).ToList();
             View.Discover = (league, owner, _) => Task.FromResult(new CheckerTabs(owner, league,
-                new Dictionary<string, List<JsonObject>> { ["Tab"] = listings }, false));
+                new Dictionary<string, List<JsonObject>> { ["Tab"] = listings }, partial));
             await View.LoadCommand.ExecuteAsync(null);
             View.Selected = View.Tabs.Single();
             View.Size = 24;

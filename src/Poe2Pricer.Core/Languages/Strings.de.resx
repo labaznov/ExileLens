@@ -981,8 +981,17 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
   <data name="CheckerNext" xml:space="preserve">
     <value>Nächster Gegenstand in {0}</value>
   </data>
+  <data name="CheckerInterval" xml:space="preserve">
+    <value>Pause pro Gegenstand</value>
+  </data>
+  <data name="CheckerIncrease" xml:space="preserve">
+    <value>Pause um 1 Sekunde verlängern</value>
+  </data>
+  <data name="CheckerDecrease" xml:space="preserve">
+    <value>Pause um 1 Sekunde verkürzen</value>
+  </data>
   <data name="CheckerHint" xml:space="preserve">
-    <value>Die Hintergrundprüfung dauert etwa 10 Minuten und läuft nach einer Handelspause automatisch weiter. Ange-Preise bleiben 15 Minuten im Cache. Zuerst werden Gegenstände ohne Preis geprüft, dann ≈ Richtwerte von poe.ninja. Die Zahl in der Ecke zeigt die Anbieter. Quelle und Details beim Überfahren.</value>
+    <value>Pfeile nutzen oder 1–600 Sekunden eingeben. Nach einem GGG-Limit geht es automatisch weiter. Ange-Preise bleiben 15 Minuten im Cache. Erst werden Artikel ohne Preis geprüft, dann ≈ Schätzungen von poe.ninja. In der Ecke steht die Anbieterzahl. Details beim Überfahren.</value>
   </data>
   <data name="CheckerNinja" xml:space="preserve">
     <value>poe.ninja ohne individuelle Werte</value>
@@ -1036,7 +1045,7 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Beide Filter nutzen dasselbe Kay-Soundpaket.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
-    <value>Installation offline mit v2.0.3. Nur ein Klick auf Aktualisieren ruft GitHub auf.</value>
+    <value>Beide Filter lassen sich offline installieren. Nur ein Klick auf Aktualisieren ruft GitHub auf.</value>
   </data>
   <data name="KayFolder" xml:space="preserve">
     <value>Installationsordner</value>

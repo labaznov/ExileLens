@@ -3,6 +3,7 @@ using System.IO.Compression;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Poe2Pricer.Core;
 using Poe2Pricer.Ui.ViewModels;
 
 // Exercise the real update command against a local release, without a network or an installed game.
@@ -22,6 +23,28 @@ internal static class KayReleaseTests
             var view = new KayViewModel(config, client);
             void Install() => view.Install.ExecuteAsync(null).WaitAsync(TimeSpan.FromSeconds(8)).GetAwaiter().GetResult();
             void Update() => view.Update.ExecuteAsync(null).WaitAsync(TimeSpan.FromSeconds(8)).GetAwaiter().GetResult();
+            // Start with a managed older installation, as on a machine upgraded from Lens 2.1.0.
+            KayInstaller.Apply(root.FullName, new KayRelease(new Version(2, 0, 3), new() { ["Kay Endgame.filter"] = [42] }));
+            server.Tag = "v2.1";
+            server.Archive = Archive(source, "short");
+            Update();
+            check("F6 §3 Short Kay tags update an older pack using the original URL",
+                server.Requests.Last().EndsWith("/download/v2.1/Kay-Filters.zip") && File.ReadAllText(normal).EndsWith("short")
+                && view.Message.Contains("2.1.0"));
+            server.Tag = "v2.0.9";
+            server.Archive = Archive(source, "older");
+            Update();
+            check("F6 §3 A short tag protects against older patch releases", File.ReadAllText(normal).EndsWith("short"));
+            foreach (string tag in new[] { "v2", "v2.2-beta", "v2.1.2.3", "v2.1/other" })
+            {
+                int count = server.Requests.Count;
+                server.Tag = tag;
+                Update();
+                check($"F6 §3 Invalid tag {tag} stops before the asset request", server.Requests.Count == count + 1
+                    && view.Message == Texts.Get("KayInvalid") && File.ReadAllText(normal).EndsWith("short"));
+            }
+            server.Requests.Clear();
+            server.Tag = "v2.1.1";
             Install();
             view.Use(config);
             check("K1 §1 Opening and installing never contacts GitHub", server.Requests.Count == 0 && File.Exists(normal));
@@ -42,22 +65,22 @@ internal static class KayReleaseTests
             check("K1 §3 Only the fixed public release is used", server.Requests.TakeLast(2).SequenceEqual(new[]
             {
                 "https://api.github.com/repos/labaznov/poe2-kay-filters/releases/latest",
-                "https://github.com/labaznov/poe2-kay-filters/releases/download/v2.0.4/Kay-Filters.zip"
+                "https://github.com/labaznov/poe2-kay-filters/releases/download/v2.1.1/Kay-Filters.zip"
             }));
             check("K1 §3 Update replaces both filters and shows the release", File.ReadAllText(normal).EndsWith("second") &&
-                File.ReadAllText(strict).EndsWith("second") && view.Message.Contains("2.0.4"));
+                File.ReadAllText(strict).EndsWith("second") && view.Message.Contains("2.1.1"));
             check("K1 §3 A release also updates its voice files", File.ReadAllBytes(sound)[^1] == 98);
             view = new KayViewModel(config, client);
             Install();
             check("K1 §3 Reinstall after restarting cannot downgrade a new release", File.ReadAllText(normal).EndsWith("second"));
-            server.Tag = "v2.0.5";
+            server.Tag = "v2.1.2";
             server.Archive = Archive(source, "third");
             using (var locked = File.Open(strict, FileMode.Open, FileAccess.Read, FileShare.Read))
                 Update();
             check("K1 §4 A locked second filter leaves the first one intact", File.ReadAllText(normal).EndsWith("second") && File.ReadAllText(strict).EndsWith("second"));
             Update();
             check("K1 §3 Another update works after unlocking", File.ReadAllText(strict).EndsWith("third"));
-            server.Tag = "v2.0.6";
+            server.Tag = "v2.1.3";
             server.Archive = Archive(source, "fourth");
             File.WriteAllText(sound, "mine");
             Update();
@@ -101,7 +124,7 @@ internal static class KayReleaseTests
     {
         public string Agent { get; private set; } = "";
         public List<string> Requests { get; } = [];
-        public string Tag { get; set; } = "v2.0.4";
+        public string Tag { get; set; } = "v2.1.1";
         public byte[] Archive { get; set; } = [];
         public bool Offline { get; set; }
         public bool Invalid { get; set; }

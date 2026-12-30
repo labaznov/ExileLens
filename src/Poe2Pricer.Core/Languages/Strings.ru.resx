@@ -1003,8 +1003,17 @@
   <data name="CheckerNext" xml:space="preserve">
     <value>Следующая вещь через {0}</value>
   </data>
+  <data name="CheckerInterval" xml:space="preserve">
+    <value>Интервал между вещами</value>
+  </data>
+  <data name="CheckerIncrease" xml:space="preserve">
+    <value>Увеличить интервал на 1 секунду</value>
+  </data>
+  <data name="CheckerDecrease" xml:space="preserve">
+    <value>Уменьшить интервал на 1 секунду</value>
+  </data>
   <data name="CheckerHint" xml:space="preserve">
-    <value>Фоновая оценка занимает около 10 минут. После паузы из-за лимита трейда проверка продолжится сама. Цены Ange хранятся 15 минут. Сначала уточняются вещи без цены, затем ориентиры ≈ с poe.ninja. Число в углу показывает продавцов. Наведите на вещь, чтобы увидеть источник и детали оценки.</value>
+    <value>Меняйте паузу стрелками или введите 1–600 секунд. После лимита GGG проверка продолжится сама. Цены Ange хранятся 15 минут. Сначала проверяются вещи без цены, затем оценки ≈ с poe.ninja. В углу указано число продавцов. Подробности при наведении.</value>
   </data>
   <data name="CheckerNinja" xml:space="preserve">
     <value>poe.ninja без учёта роллов</value>

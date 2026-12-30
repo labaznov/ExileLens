@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0 · Adjustable price checks and Kay v2.1
+
+- Adjust the delay between items from 1 to 600 seconds while a check runs. The default is 30 seconds. Time already spent waiting counts, and GGG rate limits still take priority.
+- Keep the Stop button and interval controls in place when the countdown appears or clears.
+- Install the Kay v2.1 pack offline. Manual updates now accept both two-part and three-part release tags and still verify the archive before installation.
+- Get this release manually if you use 2.1.0 or earlier. Future update checks use [labaznov/ExileLens](https://github.com/labaznov/ExileLens/releases).
+
 ## 2.1.0 · Public stash price checks and Kay filters
 
 - Check one public 12×12 or 24×24 trade tab. Compare similar instant buyouts from different sellers at Ange and display the results in Exalted, Chaos or Divine Orbs.

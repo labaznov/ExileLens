@@ -21,11 +21,22 @@ internal static class CheckerSettingsTests
             var model = new MainViewModel(Settings.Load(file, out _), ["Standard"], RumourBook.LoadCached(folder.FullName), store: s => s.Save(file));
             var window = new MainWindow(model, "");
             WindowPicture.Of(window, 5);
+            var interval = window.FindName("checkerInterval") as TextBox;
+            check("P4 §4 An older profile starts at thirty seconds", interval?.Text == "30");
+            if (interval != null)
+            {
+                foreach (var (input, expected) in new[] { ("0", "1"), ("999", "600"), ("abc", "600"), ("17", "17") })
+                {
+                    interval.SetCurrentValue(TextBox.TextProperty, input);
+                    interval.RaiseEvent(new RoutedEventArgs(UIElement.LostFocusEvent));
+                    check($"P4 §4 Interval input {input} resolves to {expected} seconds", interval.Text == expected);
+                }
+            }
             var rows = window.FindName("checkerBands") as ItemsControl;
             var tolerance = window.FindName("checkerTolerance") as TextBox;
             check("P1 §4 The checker has four editable frame thresholds", rows?.Items.Count == 4);
             check("P1 §10 An older profile starts at ten percent", tolerance?.Text == "10");
-            check("P1 §4 Checker settings are localized", new[] { "TabChecker", "CheckerFrames", "CheckerTolerance", "InvalidChecker" }
+            check("P1 §4 Checker settings are localized", new[] { "TabChecker", "CheckerFrames", "CheckerTolerance", "InvalidChecker", "CheckerInterval", "CheckerIncrease", "CheckerDecrease" }
                 .All(k => Texts.Has(k) && Texts.Languages.Select(l => Texts.In(l, k)).Distinct().Count() == 3));
             if (rows is null || tolerance is null)
                 return;
@@ -48,6 +59,7 @@ internal static class CheckerSettingsTests
             check("P1 §4 Checker thresholds leave Ritual unchanged", data["deferAboveExalted"]?.GetValue<decimal>() == 41.9m);
             var again = new MainWindow(new MainViewModel(Settings.Load(file, out _), ["Standard"], RumourBook.LoadCached(folder.FullName)), "");
             WindowPicture.Of(again, 5);
+            check("P4 §4 A custom interval survives reopening", again.FindName("checkerInterval") is TextBox { Text: "17" });
             var restored = (ItemsControl)again.FindName("checkerBands");
             check("P1 §4 Four custom amounts and units survive reopening",
                 Children<TextBox>(restored).Select(t => decimal.Parse(t.Text.Replace(',', '.'), System.Globalization.CultureInfo.InvariantCulture))

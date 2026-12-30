@@ -82,6 +82,7 @@ public sealed class CheckerViewModel : ObservableObject
     public ObservableCollection<CheckerTile> Tiles { get; } = [];
     public IReadOnlyList<CheckerTab> Tabs { get; private set => SetProperty(ref field, value); } = [];
     public string Status { get; private set => SetProperty(ref field, value); } = "";
+    public string Timer { get; private set => SetProperty(ref field, value); } = "";
     public bool Enlarged { get; set => SetProperty(ref field, value); }
     public int Cell => 52;
     public int Side => (Size ?? 0) * Cell;
@@ -284,12 +285,11 @@ public sealed class CheckerViewModel : ObservableObject
         int done = items.Length - pending.Length;
         var groups = pending.GroupBy(i => new CheckerMatch(items[i].Item, options.Tolerance).Key(found.League, found.Owner)).ToArray();
         // Wait after each completed comparison. A long rate limit must never cause a catch-up burst.
-        var interval = TimeSpan.FromSeconds(Math.Clamp(600d / Math.Max(1, groups.Length - 1), 6, 46));
         foreach (var group in groups)
         {
             token.ThrowIfCancellationRequested();
             if (group != groups[0] && Schedule is not null)
-                await CountdownAsync(interval, "CheckerNext", token);
+                await CountdownAsync(null, token);
             token.ThrowIfCancellationRequested();
             if (League() != found.League)
             {
@@ -321,27 +321,52 @@ public sealed class CheckerViewModel : ObservableObject
         }
     }
 
-    public Task LimitAsync(TimeSpan wait, CancellationToken token) => CountdownAsync(wait, "CheckerResume", token);
+    public Task LimitAsync(TimeSpan wait, CancellationToken token) => CountdownAsync(wait, token);
 
-    // Stay on the window dispatcher. Recompute from elapsed time so a delayed tick never adds time.
-    private async Task CountdownAsync(TimeSpan wait, string message, CancellationToken token)
+    // Only the gap between items listens for edits. Never interrupt a trade deadline or
+    // restart the elapsed time when the player changes the interval.
+    private async Task CountdownAsync(TimeSpan? limit, CancellationToken token)
     {
         var clock = Schedule ?? TimeProvider.System;
         long start = clock.GetTimestamp();
-        string progress = Status;
+        string message = limit.HasValue ? "CheckerResume" : "CheckerNext";
+        CancellationTokenSource? tick = null;
+        void Changed(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(editor.IntervalSeconds))
+                tick?.Cancel();
+        }
+
+        if (limit is null)
+            editor.PropertyChanged += Changed;
         try
         {
-            for (var left = wait; left > TimeSpan.Zero; left = wait - clock.GetElapsedTime(start))
+            while (true)
             {
                 token.ThrowIfCancellationRequested();
+                var left = (limit ?? TimeSpan.FromSeconds(editor.IntervalSeconds)) - clock.GetElapsedTime(start);
+                if (left <= TimeSpan.Zero)
+                    return;
+                if (limit is null && tick is null)
+                    tick = CancellationTokenSource.CreateLinkedTokenSource(token);
                 long seconds = (long)Math.Ceiling(left.TotalSeconds);
-                Status = progress + Environment.NewLine + Texts.Get(message, $"{seconds / 60:00}:{seconds % 60:00}");
-                await Task.Delay(left > TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : left, clock, token);
+                Timer = Texts.Get(message, $"{seconds / 60:00}:{seconds % 60:00}");
+                try
+                {
+                    await Task.Delay(left > TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : left, clock, tick?.Token ?? token);
+                }
+                catch (OperationCanceledException) when (!token.IsCancellationRequested && tick?.IsCancellationRequested == true)
+                {
+                    tick.Dispose();
+                    tick = null;
+                }
             }
         }
         finally
         {
-            Status = progress;
+            editor.PropertyChanged -= Changed;
+            tick?.Dispose();
+            Timer = "";
         }
     }
 }

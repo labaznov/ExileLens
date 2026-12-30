@@ -10,6 +10,24 @@ import xml.etree.ElementTree as ET
 class ReleaseTests(TestCase):
     """F1. Check the release inputs and the exact ZIPs offered to users."""
 
+    def test_checker_release(self):
+        """F6 §1. The release includes the live timer and current build verification instructions."""
+        version = ET.parse("Directory.Build.props").findtext(".//Version")
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (2, 2, 0))
+        guide = Path("data/guide/README.html").read_text(encoding="utf-8")
+        self.assertIn(f'<span id="version">{version}</span>', guide)
+        self.assertGreaterEqual(guide.count("1–600"), 3)
+        readme = Path("README.md").read_text(encoding="utf-8")
+        self.assertIn("30 seconds", readme)
+        self.assertIn("--repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml", readme)
+
+    def test_kay_pack(self):
+        """F6 §2. Offline installation uses the unmodified Kay release credited in the docs."""
+        pack = Path("data/kay/Kay-Filters.zip").read_bytes()
+        self.assertEqual(sha256(pack).hexdigest(), "38e308522ec4eecd85f4ddf906198e392740b132ad57078ca74274324d6bd269")
+        for document in ("README.md", "THIRD_PARTY_NOTICES.md"):
+            self.assertIn("poe2-kay-filters/releases/tag/v2.1)", Path(document).read_text(encoding="utf-8"))
+
     def test_version(self):
         """F3 §1. A local build identifies the stable Exile Lens version."""
         version = ET.parse("Directory.Build.props").findtext(".//Version")

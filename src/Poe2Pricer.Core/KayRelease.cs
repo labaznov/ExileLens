@@ -19,7 +19,7 @@ public sealed record KayRelease(Version Version, Dictionary<string, byte[]> File
     public static KayRelease Bundled()
     {
         using var stream = typeof(KayRelease).Assembly.GetManifestResourceStream("Kay.Filters.zip") ?? throw new InvalidDataException();
-        return Read(new Version(2, 0, 3), stream);
+        return Read(new Version(2, 1, 0), stream);
     }
 
     public static async Task<KayRelease> DownloadAsync(HttpClient client)
@@ -29,8 +29,11 @@ public sealed record KayRelease(Version Version, Dictionary<string, byte[]> File
         using var document = JsonDocument.Parse(await GetAsync(client, $"https://api.github.com/repos/{Repository}/releases/latest", 1024 * 1024, token));
         var release = document.RootElement;
         string? tag = release.GetProperty("tag_name").GetString();
-        if (tag == null || !Regex.IsMatch(tag, @"^v[0-9]+\.[0-9]+\.[0-9]+\z") || !Version.TryParse(tag[1..], out var version))
+        if (tag == null || !Regex.IsMatch(tag, @"^v[0-9]+\.[0-9]+(?:\.[0-9]+)?\z") || !Version.TryParse(tag[1..], out var version))
             throw new InvalidDataException();
+        // Compare vX.Y like vX.Y.0 but keep the exact tag for the download.
+        if (version.Build < 0)
+            version = new Version(version.Major, version.Minor, 0);
         var asset = release.GetProperty("assets").EnumerateArray().Single(a => a.GetProperty("name").GetString() == Name);
         if (!asset.GetProperty("size").TryGetInt32(out int size) || size is < 1 or > Limit)
             throw new InvalidDataException();

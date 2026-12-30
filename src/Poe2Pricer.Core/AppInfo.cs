@@ -25,7 +25,7 @@ public static class AppInfo
     public static string Version { get; } =
         typeof(AppInfo).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
-    // Name and version as shown to the user: "Exile Lens v2.1.0".
+    // Name and version as shown to the user: "Exile Lens v2.2.0".
     public static string NameAndVersion => $"{Name} v{Version}";
 
     // The game version this release was built and tested against, as the game's log names it

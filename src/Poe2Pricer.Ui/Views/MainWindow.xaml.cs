@@ -193,6 +193,32 @@ public partial class MainWindow : Window
         catch (System.Runtime.InteropServices.ExternalException) { }
     };
 
+    // Commit typed seconds as a whole so entering 30 cannot briefly change a live pause to 3.
+    private void Interval(int step)
+    {
+        if (checkerInterval.DataContext is not CheckerSettingsViewModel editor)
+            return;
+        editor.IntervalSeconds = (int.TryParse(checkerInterval.Text, out int value) ? value : editor.IntervalSeconds) + step;
+        checkerInterval.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateTarget();
+    }
+
+    private void IntervalCommit(object sender, RoutedEventArgs e) => Interval(0);
+
+    private void IntervalStep(object sender, RoutedEventArgs e) => Interval(sender == checkerIncrease ? 1 : -1);
+
+    private void IntervalKey(object sender, System.Windows.Input.KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case System.Windows.Input.Key.Up: Interval(1); break;
+            case System.Windows.Input.Key.Down: Interval(-1); break;
+            case System.Windows.Input.Key.Enter: Interval(0); break;
+            default: return;
+        }
+        checkerInterval.SelectAll();
+        e.Handled = true;
+    }
+
     private void OpenLink(object sender, RequestNavigateEventArgs e) =>
         System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
 

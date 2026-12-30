@@ -15,6 +15,10 @@ public sealed record CheckerSettings
     public CheckerLimit Red { get; init; } = new(10, "div");
     public decimal Tolerance { get; init; } = 10;
 
+    public int IntervalSeconds { get; init => field = Clamp(value); } = 30;
+
+    public static int Clamp(int seconds) => Math.Clamp(seconds, 1, 600);
+
     public bool Valid() => Tolerance is >= 0 and <= 100 && Green?.Valid() == true && Gold?.Valid() == true
         && Orange?.Valid() == true && Red?.Valid() == true;
 }

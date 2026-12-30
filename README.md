@@ -5,7 +5,7 @@
 
 Exile Lens shows prices next to rewards as you play. In Ritual, **red** marks a valuable item you haven't deferred, **green** marks a deferred item, and **dashed red** warns that a deferred reward may disappear. Choose the value threshold in Settings.
 
-**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Следующую версию скачайте вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
+**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Для перехода на 2.2.0 один раз скачайте архив вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
 
 <details>
 <summary>Preview the settings · Посмотреть настройки</summary>
@@ -36,7 +36,9 @@ waystones and tablets. See [Trust](#trust) for network requests and local data. 
 |---|---|
 | <img src="data/guide/waystone.png" width="440" alt="Waystone tooltip with its live price from the trade site at the right end of the title bar"> | <img src="data/guide/tablet.png" width="440" alt="Overseer Tablet tooltip with its live price at the right end of the title bar"> |
 
-## New in 2.1.0
+## New in 2.2.0
+
+You can adjust the interval while a price check runs. The countdown has its own line so the controls stay in place. The offline filters now match Kay v2.1. If you have 2.1.0 or earlier, download this release manually once to switch to the new update source.
 
 ### Price check
 
@@ -46,11 +48,11 @@ waystones and tablets. See [Trust](#trust) for network requests and local data. 
 
 Exile Lens starts with cached estimates from the last **15 minutes** and approximate poe.ninja values where available. It then compares instant buyouts at Ange, favouring items without a price. The estimate is the median of the five cheapest comparable offers from distinct sellers, excluding your account. Fewer sellers or broader matches get an ≈ mark. These estimates reflect asking prices. Actual sales may differ.
 
-The checker spreads fresh comparisons over roughly ten minutes, with up to 46 seconds between items. Small tabs may finish sooner. After a rate limit, the countdown shows when work will resume. You can minimize to the tray or stop the check.
+The first comparison starts immediately. The default pause between comparisons is 30 seconds. Use the arrows to adjust it by one second, or type 1–600 seconds and press Enter. Changes count time already spent waiting. Click **Save** to keep the interval for future sessions. Cached results and identical items need no extra pause. A GGG rate limit takes priority and the check resumes automatically when it expires. You can minimize to the tray or stop the check.
 
 ### Kay
 
-**Install Kay** installs Kay Endgame and Kay Endgame Strict with 42 shared voices from the bundled [Kay v2.0.3 pack](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.0.3). It works offline. **Update from GitHub** checks the latest Kay release and verifies the archive against its SHA-256 digest. Only that button requests filter updates. Modified files are protected.
+**Install Kay** installs Kay Endgame and Kay Endgame Strict with 42 shared voices from the bundled [Kay v2.1 pack](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.1). It works offline. **Update from GitHub** checks the latest Kay release and verifies the archive against its SHA-256 digest. Only that button requests filter updates. Modified files are protected.
 
 Choose a local Kay profile in the game settings. After updating the pack, use the reload arrow next to the filter. Online subscriptions stay separate.
 
@@ -157,20 +159,22 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
    The smaller `-framework-dependent.zip` requires the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Before opening the ZIP, compare its hash with the release's `SHA256SUMS.txt` and the public
    build log. With [GitHub CLI](https://cli.github.com/) you can also verify the GitHub build
-   attestation. The four releases through 2.1.0 were copied byte for byte from the
-   [original build repository](https://github.com/labaznov/poe2pricer/releases). Verify their
-   ZIPs against the workflow that built them. In PowerShell, set the path to your download.
+   attestation. For version 2.2.0, set the path to your download in PowerShell.
+
+   ```powershell
+   $zip = ".\ExileLens-2.2.0-win-x64.zip"
+   Get-FileHash -Algorithm SHA256 $zip
+   gh attestation verify $zip --repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml
+   ```
+
+   The four releases through 2.1.0 were copied byte for byte from the
+   [original build repository](https://github.com/labaznov/poe2pricer/releases).
+   Only for those older downloads, use the original signer.
 
    ```powershell
    $zip = ".\ExileLens-2.1.0-win-x64.zip"
    Get-FileHash -Algorithm SHA256 $zip
    gh attestation verify $zip --repo labaznov/poe2pricer --signer-workflow labaznov/poe2pricer/.github/workflows/release.yml
-   ```
-
-   For new builds produced here, use the new repository for both arguments.
-
-   ```powershell
-   gh attestation verify $zip --repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml
    ```
 
    If verification fails, stop. Otherwise extract the whole archive into a new folder, close other

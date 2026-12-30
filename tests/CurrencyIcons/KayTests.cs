@@ -50,9 +50,11 @@ internal static class KayTests
             check("K1 §1 Each language explains selection and reload",
                 Texts.Languages.All(l => Texts.In(l, "KayHelp").Contains("PoE 2")));
             check("K1 §1 Opening the window waits for a click", !File.Exists(normal) && !Directory.Exists(audio));
+            check("F6 §2 The bundled Kay version matches the current pack", KayRelease.Bundled().Version == new Version(2, 1, 0)
+                && Texts.Languages.All(l => !Texts.In(l, "KayReady").Contains("2.0.3")));
             Click("kayInstall");
-            check("K1 §2 Install ships the exact Endgame filter", Digest(normal) == "134adf4fb9682fb5296be23a9f9fe6118f3ff0dc47daf7073e3f3a5a04b3c85b");
-            check("K1 §2 Install ships the exact Strict filter", Digest(strict) == "3411a10aaa9c894ad72b47e8561befce65fb760be3dfb848b5bb942f63c93034");
+            check("K1 §2 F6 §2 Install ships the exact Endgame filter", Digest(normal) == "d19b61bd58c8e01a86408a33e1893069019a9be8ef0eccfd5af831c9345bab7f");
+            check("K1 §2 F6 §2 Install ships the exact Strict filter", Digest(strict) == "71bed84161428852cc9a15c40c044e75949f662ea9c498df6915b1df8d0dd2f0");
             check("K1 §2 Both filters have all their sounds",
                 File.Exists(strict) && File.Exists(normal) && Directory.Exists(audio) && Directory.GetFiles(audio, "*.mp3").Length == 42 &&
                 new[] { normal, strict }.All(file => Regex.Matches(File.ReadAllText(file), @"CustomAlertSound\w* ""([^""]+)""")

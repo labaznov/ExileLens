@@ -978,8 +978,17 @@ What GGG has said about third-party tools, with the sources, and what that means
   <data name="CheckerNext" xml:space="preserve">
     <value>Next item in {0}</value>
   </data>
+  <data name="CheckerInterval" xml:space="preserve">
+    <value>Interval between items</value>
+  </data>
+  <data name="CheckerIncrease" xml:space="preserve">
+    <value>Increase interval by 1 second</value>
+  </data>
+  <data name="CheckerDecrease" xml:space="preserve">
+    <value>Decrease interval by 1 second</value>
+  </data>
   <data name="CheckerHint" xml:space="preserve">
-    <value>A background check takes about 10 minutes and resumes automatically after a trade limit. Ange prices are cached for 15 minutes. Unpriced items are checked first, then ≈ estimates from poe.ninja. The corner number counts sellers. Hover for source and matching details.</value>
+    <value>Use the arrows or enter 1–600 seconds. GGG limits take priority and the check resumes automatically. Ange prices are cached for 15 minutes. Unpriced items come first, then ≈ estimates from poe.ninja. The corner number counts sellers. Hover for details.</value>
   </data>
   <data name="CheckerNinja" xml:space="preserve">
     <value>poe.ninja without individual rolls</value>
@@ -1033,7 +1042,7 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Both filters use the same Kay voice pack.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
-    <value>Install offline with v2.0.3. GitHub is checked only when you click Update.</value>
+    <value>Install both filters offline. Only the Update button checks GitHub.</value>
   </data>
   <data name="KayFolder" xml:space="preserve">
     <value>Installation folder</value>

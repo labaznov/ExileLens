@@ -16,6 +16,12 @@ public sealed class CheckerSettingsViewModel(CheckerSettings settings) : Observa
         new("Red", "#FF4854", settings.Red),
     ];
 
+    public int IntervalSeconds
+    {
+        get;
+        set => SetProperty(ref field, CheckerSettings.Clamp(value));
+    } = settings.IntervalSeconds;
+
     public string Tolerance
     {
         get;
@@ -44,7 +50,11 @@ public sealed class CheckerSettingsViewModel(CheckerSettings settings) : Observa
         var limits = Bands.Select(b => b.Read()).ToArray();
         if (Invalid || Bands.Any(b => b.Invalid))
             return null;
-        return new CheckerSettings { Green = limits[0], Gold = limits[1], Orange = limits[2], Red = limits[3], Tolerance = value };
+        return new CheckerSettings
+        {
+            Green = limits[0], Gold = limits[1], Orange = limits[2], Red = limits[3],
+            Tolerance = value, IntervalSeconds = IntervalSeconds,
+        };
     }
 }
 
