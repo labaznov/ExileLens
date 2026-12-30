@@ -5,7 +5,7 @@
 
 Exile Lens shows prices next to rewards as you play. In Ritual, **red** marks a valuable item you haven't deferred, **green** marks a deferred item, and **dashed red** warns that a deferred reward may disappear. Choose the value threshold in Settings.
 
-**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Для перехода на 2.2.0 один раз скачайте архив вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
+**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Для перехода на 2.3.0 один раз скачайте архив вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
 
 <details>
 <summary>Preview the settings · Посмотреть настройки</summary>
@@ -36,9 +36,11 @@ waystones and tablets. See [Trust](#trust) for network requests and local data. 
 |---|---|
 | <img src="data/guide/waystone.png" width="440" alt="Waystone tooltip with its live price from the trade site at the right end of the title bar"> | <img src="data/guide/tablet.png" width="440" alt="Overseer Tablet tooltip with its live price at the right end of the title bar"> |
 
-## New in 2.2.0
+## New in 2.3.0
 
-You can adjust the interval while a price check runs. The countdown has its own line so the controls stay in place. The offline filters now match Kay v2.1. If you have 2.1.0 or earlier, download this release manually once to switch to the new update source.
+Open **Kay** to install all 81 sounds offline, then follow Endgame or Strict on the official PoE 2 website. Both subscriptions use the same sounds. You can keep your existing local filters. To use the subscription, select it in the game and reload it.
+
+If you have 2.1.0 or earlier, download this release manually once to switch to the new update source. If you use 2.2.0, update Exile Lens before updating Kay. Its old installer expects a retired filter archive.
 
 ### Price check
 
@@ -52,11 +54,13 @@ The first comparison starts immediately. The default pause between comparisons i
 
 ### Kay
 
-**Install Kay** installs Kay Endgame and Kay Endgame Strict with 42 shared voices from the bundled [Kay v2.1 pack](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.1). It works offline. **Update from GitHub** checks the latest Kay release and verifies the archive against its SHA-256 digest. Only that button requests filter updates. Modified files are protected.
+1. Click **Install Kay sounds** to install all 81 sounds. The offline [Kay Sounds v2.1.3 pack](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.1.3) includes both Meh recordings and “You have to corrupt this!” Each time you open the tab, Exile Lens verifies the files and shows the number of sounds installed.
+2. Follow [Kay Endgame](https://pathofexile2.com/ru/item-filter/pdQR2XSQ) or [Kay Endgame Strict](https://pathofexile2.com/ru/item-filter/4DoRmJhJ). Sign in and confirm your subscription on the PoE 2 website. Exile Lens cannot see your subscriptions.
+3. In PoE 2 settings, choose the subscribed filter and click ↻ next to it. Restart the game if needed.
 
-Choose a local Kay profile in the game settings. After updating the pack, use the reload arrow next to the filter. Online subscriptions stay separate.
+**Update from GitHub** checks for a new `Kay-Sounds.zip` only when clicked. The bundled pack supplies any missing voices. The update stops if a sound has personal edits. **Install Kay sounds** replaces older files with matching names in one click. It keeps a copy of modified or untracked originals in a `Kay-backup-…` folder beside `Kay` and shows the path. Identical files, unrelated sounds and existing filters stay untouched.
 
-**По-русски** · Во вкладке «Прайсчекер» укажите публичное имя аккаунта, найдите торговую вкладку, выберите размер и запустите оценку. Во вкладке Kay кнопка «Установить Kay» добавляет оба фильтра и озвучку. За новой версией фильтров программа обращается только по кнопке «Обновить с GitHub».
+**По-русски** · Во вкладке «Прайсчекер» укажите публичное имя аккаунта, найдите торговую вкладку, выберите размер и запустите оценку. Во вкладке Kay нажмите «Установить звуки Kay», чтобы установить полный набор из 81 записи. Старые звуки заменятся, а копии изменённых файлов останутся рядом с папкой Kay. Выберите Endgame или Strict, войдите на сайт PoE 2 и подтвердите подписку. В игре выберите фильтр из подписок, нажмите ↻ и при необходимости перезапустите игру. Кнопка «Обновить с GitHub» обновляет только звуки. Локальные фильтры сохраняются.
 
 ## Features
 
@@ -159,10 +163,10 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
    The smaller `-framework-dependent.zip` requires the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Before opening the ZIP, compare its hash with the release's `SHA256SUMS.txt` and the public
    build log. With [GitHub CLI](https://cli.github.com/) you can also verify the GitHub build
-   attestation. For version 2.2.0, set the path to your download in PowerShell.
+   attestation. For version 2.3.0, set the path to your download in PowerShell.
 
    ```powershell
-   $zip = ".\ExileLens-2.2.0-win-x64.zip"
+   $zip = ".\ExileLens-2.3.0-win-x64.zip"
    Get-FileHash -Algorithm SHA256 $zip
    gh attestation verify $zip --repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml
    ```
@@ -215,7 +219,7 @@ investigate alerts before running the program. Automated checks cannot guarantee
   island rumours, your own ratings and notes, and the weight of each tier for the expedition
   tier), **Runes** (the runes of the remnant list and the class you give each, which colours
   the dot at the rune a row passes on), **Waystones** (profiles for the stash search and the trade site, and the
-  tolerance of the live price), **Tablets** (the same per kind of tablet), **Price check** (one public tab) and **Kay** (loot filters).
+  tolerance of the live price), **Tablets** (the same per kind of tablet), **Price check** (one public tab) and **Kay** (sounds and filter subscriptions).
 - Waystones and tablets: put the mouse or the cursor on one; with the live price switched on
   in the settings, its price stands at the title bar after a moment (the marks are explained
   under Features). The search text of the tab goes into the search box of the stash tab and
@@ -329,7 +333,7 @@ here. Network requests are implemented in the market clients, Rumours.cs, KayRel
   rune chain can start anew with each map, and the one that names the game's version; nothing else of that file is read, kept or sent.
 - The overlay uses HTTPS for poe.ninja prices, web.poecdn.com artwork, poe.gnejs.app and Google Docs rumour ratings, GitHub releases and Trade 2 listings. The app can follow redirects to the providers' download hosts.
 - **Find tabs** sends the public account name you enter and the selected league to www.pathofexile.com. **Check prices** sends search filters for comparable items. These checks use public listings without a login or session cookie. The local checker cache stores estimates under hashed keys. The live trade setting for gem, tablet and waystone lookups is separate.
-- **Kay** writes two filter files, a Kay sound folder and a .exile-lens-kay.json receipt beside the game configuration file. The installer leaves the game configuration and subscriptions alone. A manual update reads the release metadata and Kay-Filters.zip from GitHub.
+- **Kay** writes MP3 files in the Kay folder, optional backup copies and a `.exile-lens-kay.json` receipt beside the game configuration file. For example, `Kay\Shiny.mp3`. It leaves local filters, OnlineFilters and the game configuration alone. A manual update reads GitHub release metadata and verifies the size and SHA-256 digest of `Kay-Sounds.zip`.
 
 - It reads two inputs beside the picture, both only to tell a choice from a cancel in the
   remnant list: Esc through a low-level keyboard hook (the hook is also how Alt+F works while

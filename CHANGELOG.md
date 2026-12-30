@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 · Kay sounds and filter subscriptions
+
+- Install all 81 Kay sounds offline in one click. Both subscriptions share the same Kay Sounds v2.1.3 pack.
+- Subscribe to [Kay Endgame](https://pathofexile2.com/ru/item-filter/pdQR2XSQ) or [Kay Endgame Strict](https://pathofexile2.com/ru/item-filter/4DoRmJhJ) on the official website. Select the subscription and reload it in the game. Existing local filters and game settings stay untouched.
+- Check the installed version and sound count when opening Kay. Reinstalling replaces older sounds, backs up personal edits and skips identical files.
+- Update sounds from GitHub on demand. The updater verifies the archive and stops if a file conflicts with personal edits.
+
 ## 2.2.0 · Adjustable price checks and Kay v2.1
 
 - Adjust the delay between items from 1 to 600 seconds while a check runs. The default is 30 seconds. Time already spent waiting counts, and GGG rate limits still take priority.

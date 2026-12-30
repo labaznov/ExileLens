@@ -1027,10 +1027,10 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Zellen vergrößern</value>
   </data>
   <data name="KayTitle" xml:space="preserve">
-    <value>Beutefilter</value>
+    <value>1. Kay-Sounds</value>
   </data>
   <data name="KayInstall" xml:space="preserve">
-    <value>Kay installieren</value>
+    <value>Kay-Sounds installieren</value>
   </data>
   <data name="KayUpdate" xml:space="preserve">
     <value>Von GitHub aktualisieren</value>
@@ -1042,25 +1042,49 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Blendet beim schnellen Farmen mehr Kleinfunde aus.</value>
   </data>
   <data name="KayAudio" xml:space="preserve">
-    <value>Beide Filter nutzen dasselbe Kay-Soundpaket.</value>
+    <value>Offline-Installation für beide Filter. Geänderte Dateien mit gleichem Namen werden gesichert und ersetzt. Nur ein Klick auf Aktualisieren ruft GitHub auf.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
-    <value>Beide Filter lassen sich offline installieren. Nur ein Klick auf Aktualisieren ruft GitHub auf.</value>
+    <value>Noch kein Soundpaket bestätigt</value>
   </data>
   <data name="KayFolder" xml:space="preserve">
-    <value>Installationsordner</value>
+    <value>Soundordner</value>
+  </data>
+  <data name="KayFilters" xml:space="preserve">
+    <value>2. Filter abonnieren</value>
+  </data>
+  <data name="KayAccount" xml:space="preserve">
+    <value>Öffne einen Link, melde dich auf der PoE 2-Website an und bestätige das Abo dort. Exile Lens kann deine Abos nicht prüfen.</value>
+  </data>
+  <data name="KaySubscribe" xml:space="preserve">
+    <value>Kay Endgame abonnieren</value>
+  </data>
+  <data name="KaySubscribeStrict" xml:space="preserve">
+    <value>Kay Endgame Strict abonnieren</value>
+  </data>
+  <data name="KayIncomplete" xml:space="preserve">
+    <value>Datei fehlt – {0}. Installiere die Sounds erneut oder aktualisiere sie.</value>
+  </data>
+  <data name="KayReadError" xml:space="preserve">
+    <value>Sounds konnten nicht geprüft werden. Prüfe den Ordnerzugriff.</value>
   </data>
   <data name="KayHelp" xml:space="preserve">
-    <value>Wähle in den Einstellungen von PoE 2 einen Kay-Filter aus. Klicke nach einem Update auf den Pfeil neben dem Filter, um ihn neu zu laden.</value>
+    <value>Wähle in den Einstellungen von PoE 2 den abonnierten Filter und lade ihn mit ↻ neu. Starte bei Bedarf das Spiel neu.</value>
   </data>
   <data name="KaySuccess" xml:space="preserve">
-    <value>Kay v{0} mit beiden Filtern und Sounds installiert</value>
+    <value>Kay v{0} installiert · {1} MP3-Dateien</value>
   </data>
   <data name="KayCurrent" xml:space="preserve">
-    <value>Kay v{0} ist bereits installiert</value>
+    <value>Kay v{0} installiert · {1} MP3-Dateien geprüft</value>
+  </data>
+  <data name="KayOlder" xml:space="preserve">
+    <value>Kay v{0} · {1} MP3-Dateien geprüft. Klicke für die neuere Offline-Version auf „Kay-Sounds installieren“.</value>
+  </data>
+  <data name="KayBackup" xml:space="preserve">
+    <value>Ersetzte Dateien gesichert in {0}</value>
   </data>
   <data name="KayNewer" xml:space="preserve">
-    <value>Die neuere Version Kay v{0} bleibt erhalten</value>
+    <value>Neuere Kay-Sounds v{0} beibehalten</value>
   </data>
   <data name="KayConflict" xml:space="preserve">
     <value>Nichts geändert. Verschiebe oder benenne die geänderte Datei um und versuche es erneut — {0}</value>
@@ -1069,7 +1093,7 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Prüfe den Pfad zur Spielkonfiguration in den Einstellungen</value>
   </data>
   <data name="KayWriteError" xml:space="preserve">
-    <value>Prüfe die Schreibrechte und schließe geöffnete Filterdateien vor dem nächsten Versuch</value>
+    <value>Prüfe die Schreibrechte und schließe geöffnete Sounddateien vor dem nächsten Versuch</value>
   </data>
   <data name="KayInvalid" xml:space="preserve">
     <value>Kay-Dateien konnten nicht geprüft werden. Kein Update installiert.</value>
@@ -1081,6 +1105,6 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Prüfe die Version auf GitHub…</value>
   </data>
   <data name="KayInstalling" xml:space="preserve">
-    <value>Installiere Filter und Sounds…</value>
+    <value>Installiere Kay-Sounds…</value>
   </data>
 </root>

@@ -13,6 +13,7 @@ public sealed class KayViewModel : ObservableObject
     private static readonly HttpClient Client = new();
     private readonly HttpClient client;
     private bool busy;
+    private int revision;
     private KayResult result = new("KayReady");
 
     public KayViewModel(string? config, HttpClient? client = null)
@@ -25,7 +26,8 @@ public sealed class KayViewModel : ObservableObject
     }
 
     public string Folder { get; private set => SetProperty(ref field, value); } = "";
-    public string Message => Texts.Get(result.Key, result.Detail);
+    public string Message => Texts.Get(result.Key, result.Detail, result.Sounds) +
+        (result.Backup == null ? "" : Environment.NewLine + Texts.Get("KayBackup", result.Backup));
     public IAsyncRelayCommand Install { get; }
     public IAsyncRelayCommand Update { get; }
 
@@ -34,8 +36,32 @@ public sealed class KayViewModel : ObservableObject
         string folder = Path.GetDirectoryName(new GameConfig(config).File) ?? "";
         if (folder == Folder)
             return;
+        revision++;
         Folder = folder;
+        OnPropertyChanged(nameof(SoundFolder));
         Report(new("KayReady"));
+    }
+
+    public string SoundFolder => Folder.Length == 0 ? "" : Path.Combine(Folder, "Kay");
+
+    // Recheck local edits on every visit, without delaying startup or replacing a newer action.
+    public async Task InspectAsync()
+    {
+        if (busy)
+            return;
+        int current = ++revision;
+        string folder = Folder;
+        KayResult outcome;
+        try
+        {
+            outcome = await Task.Run(() => KayInstaller.Inspect(folder));
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            outcome = new("KayReadError");
+        }
+        if (revision == current)
+            Report(outcome);
     }
 
     private void Report(KayResult value)
@@ -55,32 +81,35 @@ public sealed class KayViewModel : ObservableObject
     {
         if (busy)
             return;
+        int current = ++revision;
         string folder = Folder;
         Busy(true);
         Report(new(update ? "KayChecking" : "KayInstalling"));
+        KayResult outcome;
         try
         {
-            var outcome = await Task.Run(async () => KayInstaller.Apply(folder,
-                update ? await KayRelease.DownloadAsync(client) : KayRelease.Bundled()));
-            if (Folder == folder)
-                Report(outcome);
+            outcome = await Task.Run(async () => update
+                ? KayInstaller.Apply(folder, await KayRelease.DownloadAsync(client))
+                : KayInstaller.Install(folder));
         }
         catch (Exception error) when (error is HttpRequestException or OperationCanceledException)
         {
-            Report(new("KayOffline"));
+            outcome = new("KayOffline");
         }
         catch (Exception error) when (error is JsonException or InvalidDataException or InvalidOperationException
             or KeyNotFoundException or ArgumentException or EndOfStreamException or FormatException)
         {
-            Report(new("KayInvalid"));
+            outcome = new("KayInvalid");
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            Report(new("KayWriteError"));
+            outcome = new("KayWriteError");
         }
         finally
         {
             Busy(false);
         }
+        if (revision == current)
+            Report(outcome);
     }
 }

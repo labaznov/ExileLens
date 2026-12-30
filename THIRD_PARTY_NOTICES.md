@@ -535,9 +535,9 @@ the file:** the project `Poe2Pricer.App` removes it from the output folder after
    limitations under the License.
 ```
 
-## Kay Endgame and Kay Endgame Strict
+## Kay sounds and filter subscriptions
 
-Exile Lens includes the original [Kay v2.1 filter pack](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.1).
+Exile Lens bundles all 81 audio files from [Kay Sounds v2.1.3](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.1.3). The Kay Endgame and Kay Endgame Strict rules are available separately by subscription.
 The filters draw on NeverSink for PoE 2, Unstoppable Start, Chayula Trade Kay and selected currency and sound rules from ckaiba9.
 Voice clips come from [Kay Gaming](https://kaygaming.netlify.app/poe2voice). The line “You have to corrupt this!” was generated with Kokoro using the af_heart voice.
 The MIT licence for the filter rules does not cover the sound files. The original filter licence follows.

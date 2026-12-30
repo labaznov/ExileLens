@@ -1,25 +1,41 @@
 using System.IO.Compression;
 using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace Poe2Pricer.Core;
 
-// A Kay release has two profiles and a shared set of voices, whether shipped or fetched.
-public sealed record KayRelease(Version Version, Dictionary<string, byte[]> Files)
+// Both the embedded pack and GitHub downloads go through the same sound-only reader.
+public sealed class KayRelease
 {
+    private KayRelease(Version version, Dictionary<string, byte[]> files) =>
+        (Version, Files) = (version, files.AsReadOnly());
+
+    public Version Version { get; }
+    public IReadOnlyDictionary<string, byte[]> Files { get; }
+
     private const string Repository = "labaznov/poe2-kay-filters";
-    private const string Name = "Kay-Filters.zip";
+    private const string Name = "Kay-Sounds.zip";
     private const int Limit = 16 * 1024 * 1024;
-    private static readonly string[] Profiles = ["Kay Endgame.filter", "Kay Endgame Strict.filter"];
+    internal const int MaximumFiles = 256;
+
+    // Match the entire relative path, including the folder and one Windows-safe file name.
+    internal static bool Sound(string path) =>
+        path.Length <= 259 &&
+        Regex.IsMatch(path, @"\AKay/[\p{L}\d][\p{L}\d ._()'-]*\.mp3\z") &&
+        !Regex.IsMatch(path, @"\AKay/(CON|PRN|AUX|NUL|COM\d|LPT\d) *\.", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+    private static bool Audio(ReadOnlySpan<byte> bytes) =>
+        bytes.StartsWith("ID3"u8) || (bytes.Length >= 4 && bytes[0] == 0xff && (bytes[1] & 0xe6) == 0xe2);
 
     public static string Digest(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
 
+    internal static Version BundledVersion { get; } = new(2, 1, 3);
+
     public static KayRelease Bundled()
     {
-        using var stream = typeof(KayRelease).Assembly.GetManifestResourceStream("Kay.Filters.zip") ?? throw new InvalidDataException();
-        return Read(new Version(2, 1, 0), stream);
+        using var stream = typeof(KayRelease).Assembly.GetManifestResourceStream("Kay.Sounds.zip") ?? throw new InvalidDataException();
+        return Read(BundledVersion, stream);
     }
 
     public static async Task<KayRelease> DownloadAsync(HttpClient client)
@@ -41,7 +57,14 @@ public sealed record KayRelease(Version Version, Dictionary<string, byte[]> File
         if (bytes.Length != size || asset.GetProperty("digest").GetString() != "sha256:" + Digest(bytes))
             throw new InvalidDataException();
         using var stream = new MemoryStream(bytes);
-        return Read(version, stream);
+        var update = Read(version, stream);
+        // Subscription rules may still refer to local voices omitted from the public package.
+        var sounds = new Dictionary<string, byte[]>(Bundled().Files, StringComparer.OrdinalIgnoreCase);
+        foreach (var (name, contents) in update.Files)
+            sounds[name] = contents;
+        if (sounds.Count > MaximumFiles || sounds.Values.Sum(v => v.Length) > Limit)
+            throw new InvalidDataException();
+        return new(version, sounds);
     }
 
     private static async Task<byte[]> GetAsync(HttpClient client, string url, int limit, CancellationToken token)
@@ -62,29 +85,21 @@ public sealed record KayRelease(Version Version, Dictionary<string, byte[]> File
         foreach (var entry in zip.Entries)
         {
             string path = entry.FullName;
-            if (path is "LICENSE-NeverSink.txt" or "README.md" or "Kay/")
-                continue;
-            if (!Profiles.Contains(path) && !(path == "Kay/" + entry.Name &&
-                Regex.IsMatch(entry.Name, @"^[\p{L}\d][\p{L}\d ._()'-]*\.mp3\z") &&
-                !Regex.IsMatch(entry.Name, @"^(CON|PRN|AUX|NUL|COM\d|LPT\d)\.", RegexOptions.IgnoreCase)))
+            int kind = (entry.ExternalAttributes >> 16) & 0xf000;
+            if (!Sound(path) || kind is not (0 or 0x8000) ||
+                ((FileAttributes)entry.ExternalAttributes & (FileAttributes.Directory | FileAttributes.ReparsePoint)) != 0)
                 throw new InvalidDataException();
-            if (entry.Length < 1 || entry.Length > remaining || files.Count >= 256)
+            if (entry.Length < 1 || entry.Length > remaining || files.Count >= MaximumFiles)
                 throw new InvalidDataException();
             var bytes = new byte[entry.Length];
             using var stream = entry.Open();
             stream.ReadExactly(bytes);
-            if (stream.ReadByte() != -1 || !files.TryAdd(path, bytes))
+            if (stream.ReadByte() != -1 || !Audio(bytes) || !files.TryAdd(path, bytes))
                 throw new InvalidDataException();
             remaining -= bytes.Length;
         }
-        foreach (string profile in Profiles)
-        {
-            if (!files.TryGetValue(profile, out var bytes))
-                throw new InvalidDataException();
-            var voices = Regex.Matches(new UTF8Encoding(false, true).GetString(bytes), @"(?m)^[ \t]*CustomAlertSound\w* ""([^""]+)""");
-            if (voices.Count == 0 || voices.Any(m => !files.ContainsKey(m.Groups[1].Value.Replace('\\', '/'))))
-                throw new InvalidDataException();
-        }
+        if (files.Count == 0)
+            throw new InvalidDataException();
         return new(version, files);
     }
 }

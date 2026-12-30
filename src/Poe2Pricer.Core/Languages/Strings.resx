@@ -1024,10 +1024,10 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Full-size cells</value>
   </data>
   <data name="KayTitle" xml:space="preserve">
-    <value>Loot filters</value>
+    <value>1. Kay sounds</value>
   </data>
   <data name="KayInstall" xml:space="preserve">
-    <value>Install Kay</value>
+    <value>Install Kay sounds</value>
   </data>
   <data name="KayUpdate" xml:space="preserve">
     <value>Update from GitHub</value>
@@ -1039,25 +1039,49 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Hides more small drops for faster mapping.</value>
   </data>
   <data name="KayAudio" xml:space="preserve">
-    <value>Both filters use the same Kay voice pack.</value>
+    <value>Installs sounds offline for both filters. Changed files with matching names are backed up and replaced. Click Update to check GitHub.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
-    <value>Install both filters offline. Only the Update button checks GitHub.</value>
+    <value>No sound pack verified yet</value>
   </data>
   <data name="KayFolder" xml:space="preserve">
-    <value>Installation folder</value>
+    <value>Sound folder</value>
+  </data>
+  <data name="KayFilters" xml:space="preserve">
+    <value>2. Filter subscriptions</value>
+  </data>
+  <data name="KayAccount" xml:space="preserve">
+    <value>Open a link, sign in and subscribe on the PoE 2 website. Exile Lens cannot check your subscriptions.</value>
+  </data>
+  <data name="KaySubscribe" xml:space="preserve">
+    <value>Subscribe to Kay Endgame</value>
+  </data>
+  <data name="KaySubscribeStrict" xml:space="preserve">
+    <value>Subscribe to Kay Endgame Strict</value>
+  </data>
+  <data name="KayIncomplete" xml:space="preserve">
+    <value>Missing file {0}. Reinstall or update the sounds.</value>
+  </data>
+  <data name="KayReadError" xml:space="preserve">
+    <value>Cannot verify the sound files. Check folder access.</value>
   </data>
   <data name="KayHelp" xml:space="preserve">
-    <value>Choose a Kay filter in PoE 2 in the game settings. After an update, click the reload arrow next to the filter.</value>
+    <value>In PoE 2 settings, select the subscribed filter and click ↻ to reload it. If needed, restart the game.</value>
   </data>
   <data name="KaySuccess" xml:space="preserve">
-    <value>Kay v{0} installed with both filters and sounds</value>
+    <value>Kay v{0} installed · {1} MP3 files</value>
   </data>
   <data name="KayCurrent" xml:space="preserve">
-    <value>Kay v{0} is already installed</value>
+    <value>Kay v{0} installed · {1} MP3 files verified</value>
+  </data>
+  <data name="KayOlder" xml:space="preserve">
+    <value>Kay v{0} · {1} MP3 files verified. Click Install Kay sounds for the newer offline pack.</value>
+  </data>
+  <data name="KayBackup" xml:space="preserve">
+    <value>Replaced files saved in {0}</value>
   </data>
   <data name="KayNewer" xml:space="preserve">
-    <value>Keeping the newer installation of Kay v{0}</value>
+    <value>Kept the newer Kay sounds v{0}</value>
   </data>
   <data name="KayConflict" xml:space="preserve">
     <value>No changes made. Rename or move the modified file and try again. File — {0}</value>
@@ -1066,7 +1090,7 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Check the game config path in Settings</value>
   </data>
   <data name="KayWriteError" xml:space="preserve">
-    <value>Check folder permissions and close any open filter files, then retry</value>
+    <value>Check folder permissions and close open sound files before retrying</value>
   </data>
   <data name="KayInvalid" xml:space="preserve">
     <value>Kay files could not be verified. No update was installed.</value>
@@ -1078,6 +1102,6 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Checking the release on GitHub…</value>
   </data>
   <data name="KayInstalling" xml:space="preserve">
-    <value>Installing filters and sounds…</value>
+    <value>Installing Kay sounds…</value>
   </data>
 </root>

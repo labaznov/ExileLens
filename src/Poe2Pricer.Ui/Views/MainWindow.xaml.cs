@@ -27,6 +27,11 @@ public partial class MainWindow : Window
         // cut off.
         DataContext = model;
         InitializeComponent();
+        tabs.SelectionChanged += async (_, e) =>
+        {
+            if (e.OriginalSource == tabs && e.AddedItems.Contains(kayTab))
+                await model.Kay.InspectAsync();
+        };
         // Every size of the file goes to the window (Windows takes the small one for the title
         // of the taskbar entry, a large one for the switcher). The title bar shows the smallest
         // one that has the wreath of rays and is no smaller than the symbol at twice the scaling.

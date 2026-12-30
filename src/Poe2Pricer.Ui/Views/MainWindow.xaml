@@ -1152,40 +1152,43 @@
           </ScrollViewer>
         </Grid>
       </TabItem>
-      <TabItem Header="Kay" Style="{StaticResource Tab}">
+      <TabItem Header="Kay" Style="{StaticResource Tab}" x:Name="kayTab">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="3,10,3,5">
           <StackPanel DataContext="{Binding Kay}">
-            <DockPanel Margin="0,3,0,12">
-              <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource Hint}" Margin="0">
-                <Hyperlink NavigateUri="https://github.com/labaznov/poe2-kay-filters/releases" RequestNavigate="OpenLink"
-                           Foreground="{StaticResource Accent}">labaznov/poe2-kay-filters ↗</Hyperlink>
-              </TextBlock>
-              <TextBlock FontWeight="SemiBold" Foreground="{StaticResource Text}" FontSize="18" Text="{views:Text KayTitle}"/>
-            </DockPanel>
-            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Field}">
+            <TextBlock FontWeight="SemiBold" Foreground="{StaticResource Text}" FontSize="18" Text="{views:Text KayTitle}"/>
+            <TextBlock Style="{StaticResource Hint}" Text="{views:Text KayAudio}" FontSize="13" HorizontalAlignment="Left"/>
+            <WrapPanel Margin="0,14,0,6">
+              <Button x:Name="kayInstall" Command="{Binding Install}" Style="{StaticResource SaveButton}" Width="Auto" Height="36"
+                      Padding="18,0" Content="{views:Text KayInstall}" Margin="0,0,10,6"/>
+              <Button x:Name="kayUpdate" Command="{Binding Update}" Style="{StaticResource PlainButton}" Width="Auto" Height="36"
+                      Padding="18,0" Content="{views:Text KayUpdate}" Margin="0,0,0,6"/>
+            </WrapPanel>
+            <TextBlock x:Name="kayStatus" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{StaticResource Accent}"/>
+            <TextBlock Style="{StaticResource Hint}" HorizontalAlignment="Left" Margin="0,6,0,0">
+              <Run Text="{views:Text KayFolder}" FontWeight="SemiBold"/><Run Text="  "/><Run Text="{Binding SoundFolder, Mode=OneWay}"/>
+            </TextBlock>
+            <Border Background="{StaticResource Line}" Height="1" Margin="0,18,0,14"/>
+            <TextBlock FontWeight="SemiBold" Foreground="{StaticResource Text}" FontSize="18" Text="{views:Text KayFilters}"/>
+            <TextBlock Text="{views:Text KayAccount}" Style="{StaticResource Hint}" FontSize="13" HorizontalAlignment="Left"/>
+            <Border BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Field}" Margin="0,12,0,0">
               <StackPanel>
-                <StackPanel Margin="16,13">
-                  <TextBlock Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="16" Text="Kay Endgame"/>
+                <StackPanel Margin="14,11">
+                  <TextBlock FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap">
+                    <Hyperlink x:Name="kayEndgame" NavigateUri="https://pathofexile2.com/ru/item-filter/pdQR2XSQ"
+                               RequestNavigate="OpenLink" Foreground="{StaticResource Accent}"><Run Text="{views:Text KaySubscribe}"/> ↗</Hyperlink>
+                  </TextBlock>
                   <TextBlock Style="{StaticResource Hint}" Text="{views:Text KayNormal}" HorizontalAlignment="Left"/>
                 </StackPanel>
-                <Border Background="{StaticResource Line}" Height="1" Margin="16,0"/>
-                <StackPanel Margin="16,13">
-                  <TextBlock Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="16" Text="Kay Endgame Strict"/>
+                <Border Background="{StaticResource Line}" Height="1" Margin="14,0"/>
+                <StackPanel Margin="14,11">
+                  <TextBlock FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap">
+                    <Hyperlink x:Name="kayStrict" NavigateUri="https://pathofexile2.com/ru/item-filter/4DoRmJhJ"
+                               RequestNavigate="OpenLink" Foreground="{StaticResource Accent}"><Run Text="{views:Text KaySubscribeStrict}"/> ↗</Hyperlink>
+                  </TextBlock>
                   <TextBlock Style="{StaticResource Hint}" Text="{views:Text KayStrict}" HorizontalAlignment="Left"/>
                 </StackPanel>
               </StackPanel>
             </Border>
-            <TextBlock Text="{views:Text KayAudio}" Margin="0,10,0,0" Foreground="{StaticResource Text}"/>
-            <StackPanel Orientation="Horizontal" Margin="0,15,0,10">
-              <Button x:Name="kayInstall" Command="{Binding Install}" Style="{StaticResource SaveButton}" Width="Auto" Height="36"
-                      Padding="18,0" Content="{views:Text KayInstall}"/>
-              <Button x:Name="kayUpdate" Command="{Binding Update}" Style="{StaticResource PlainButton}" Width="Auto" Height="36"
-                      Padding="18,0" Content="{views:Text KayUpdate}" Margin="10,0,0,0"/>
-            </StackPanel>
-            <TextBlock x:Name="kayStatus" Text="{Binding Message}" TextWrapping="Wrap" Foreground="{StaticResource Accent}"/>
-            <Border Background="{StaticResource Line}" Height="1" Margin="0,18,0,13"/>
-            <TextBlock Text="{views:Text KayFolder}" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
-            <TextBlock Text="{Binding Folder}" Style="{StaticResource Hint}" HorizontalAlignment="Left"/>
             <TextBlock Text="{views:Text KayHelp}" Style="{StaticResource Hint}" Margin="0,12,0,4" HorizontalAlignment="Left" FontSize="13"/>
           </StackPanel>
         </ScrollViewer>

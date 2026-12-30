@@ -21,12 +21,47 @@ class ReleaseTests(TestCase):
         self.assertIn("30 seconds", readme)
         self.assertIn("--repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml", readme)
 
+    def test_sound_release(self):
+        """F7 §1. The release identifies the subscription edition and its matching pack."""
+        version = ET.parse("Directory.Build.props").findtext(".//Version")
+        self.assertGreaterEqual(tuple(map(int, version.split("."))), (2, 3, 0))
+        readme = Path("README.md").read_text(encoding="utf-8")
+        self.assertIn(f"## New in {version}", readme)
+        self.assertIn("Kay-Sounds.zip", readme)
+
     def test_kay_pack(self):
-        """F6 §2. Offline installation uses the unmodified Kay release credited in the docs."""
-        pack = Path("data/kay/Kay-Filters.zip").read_bytes()
-        self.assertEqual(sha256(pack).hexdigest(), "38e308522ec4eecd85f4ddf906198e392740b132ad57078ca74274324d6bd269")
+        """K2 §2. The embedded pack preserves every sound and path including the custom line."""
+        path = Path("data/kay/Kay-Sounds.zip")
+        self.assertTrue(path.is_file())
+        self.assertEqual(sha256(path.read_bytes()).hexdigest(), "f4f10f3785a7533254056ca39a012a3159572f6c6ce0b008c074a19bc1008180")
+        with ZipFile(path) as pack:
+            self.assertEqual(len(pack.namelist()), 81)
+            self.assertEqual(len({sha256(pack.read(i)).digest() for i in pack.infolist()}), 81)
+            self.assertEqual(sum(i.file_size for i in pack.infolist()), 2287167)
+            paths = sorted(pack.namelist())
+            manifest = "".join(name + " " + sha256(pack.read(name)).hexdigest() + "\n" for name in paths)
+            self.assertEqual(sha256(manifest.encode()).hexdigest(), "ed1e1a572ff3bcdc14e636fc4fd25a0d9148ea0cfe634725fe7157bdcc1fb035")
+            self.assertIn("Kay/You have to corrupt this.mp3", paths)
+            self.assertIn("Kay/Exalted Orb.mp3", paths)
+            self.assertNotEqual(pack.read("Kay/Meh.mp3"), pack.read("Kay/Meh 2.mp3"))
+            self.assertTrue(all(re.fullmatch(r"Kay/[^/]+\.mp3", n) for n in pack.namelist()))
+        self.assertFalse(Path("data/kay/Kay-Filters.zip").exists())
         for document in ("README.md", "THIRD_PARTY_NOTICES.md"):
-            self.assertIn("poe2-kay-filters/releases/tag/v2.1)", Path(document).read_text(encoding="utf-8"))
+            self.assertIn("poe2-kay-filters/releases/tag/v2.1.3)", Path(document).read_text(encoding="utf-8"))
+
+    def test_kay_subscriptions(self):
+        """K2 §1–2. The manual and both browser links describe subscription, not installation."""
+        for document in ("README.md", "data/guide/README.html"):
+            text = Path(document).read_text(encoding="utf-8")
+            self.assertIn("Install Kay sounds", text)
+            self.assertIn("81", text)
+            self.assertNotIn("Kay-Filters.zip", text)
+            for key in ("pdQR2XSQ", "4DoRmJhJ"):
+                self.assertIn("https://pathofexile2.com/ru/item-filter/" + key, text)
+        for language in ("", ".ru", ".de"):
+            strings = ET.parse(f"src/Poe2Pricer.Core/Languages/Strings{language}.resx")
+            for key in ("KaySubscribe", "KaySubscribeStrict", "KayAccount", "KayIncomplete"):
+                self.assertTrue(strings.findtext(f".//data[@name='{key}']/value"))
 
     def test_version(self):
         """F3 §1. A local build identifies the stable Exile Lens version."""

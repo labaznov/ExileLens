@@ -1049,10 +1049,10 @@
     <value>Крупные ячейки</value>
   </data>
   <data name="KayTitle" xml:space="preserve">
-    <value>Лутфильтры</value>
+    <value>1. Звуки Kay</value>
   </data>
   <data name="KayInstall" xml:space="preserve">
-    <value>Установить Kay</value>
+    <value>Установить звуки Kay</value>
   </data>
   <data name="KayUpdate" xml:space="preserve">
     <value>Обновить с GitHub</value>
@@ -1064,25 +1064,49 @@
     <value>Скрывает больше мелочей для быстрого фарма.</value>
   </data>
   <data name="KayAudio" xml:space="preserve">
-    <value>У обоих фильтров общая озвучка Kay.</value>
+    <value>Один пакет для обоих фильтров. Установка без интернета заменит старые звуки и сохранит копии личных правок. Обновление с GitHub только по кнопке.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
-    <value>Установка работает без интернета. За новой версией программа обращается к GitHub только по кнопке.</value>
+    <value>Установка звуков пока не подтверждена</value>
   </data>
   <data name="KayFolder" xml:space="preserve">
-    <value>Папка установки</value>
+    <value>Папка звуков</value>
+  </data>
+  <data name="KayFilters" xml:space="preserve">
+    <value>2. Подписки на фильтры</value>
+  </data>
+  <data name="KayAccount" xml:space="preserve">
+    <value>Ссылка откроется в браузере. Войди на сайт PoE 2 и подтверди подписку там. Exile Lens не видит твои подписки.</value>
+  </data>
+  <data name="KaySubscribe" xml:space="preserve">
+    <value>Подписаться на Kay Endgame</value>
+  </data>
+  <data name="KaySubscribeStrict" xml:space="preserve">
+    <value>Подписаться на Kay Endgame Strict</value>
+  </data>
+  <data name="KayIncomplete" xml:space="preserve">
+    <value>Не хватает файла «{0}». Установи звуки ещё раз или обнови их.</value>
+  </data>
+  <data name="KayReadError" xml:space="preserve">
+    <value>Не удалось проверить звуки. Проверь доступ к папке.</value>
   </data>
   <data name="KayHelp" xml:space="preserve">
-    <value>В настройках PoE 2 выбери один из фильтров Kay. После обновления нажми стрелку перезагрузки рядом с фильтром.</value>
+    <value>В настройках PoE 2 выбери фильтр из подписок и нажми ↻ рядом с ним. Если нужно, перезапусти игру.</value>
   </data>
   <data name="KaySuccess" xml:space="preserve">
-    <value>Kay v{0} установлен. Оба фильтра и озвучка на месте.</value>
+    <value>Звуки Kay v{0} установлены · {1} MP3</value>
   </data>
   <data name="KayCurrent" xml:space="preserve">
-    <value>Kay v{0} уже установлен</value>
+    <value>Звуки Kay v{0} установлены · Проверено {1} MP3</value>
+  </data>
+  <data name="KayOlder" xml:space="preserve">
+    <value>Kay v{0} · Проверено {1} MP3. Нажми «Установить звуки Kay», чтобы обновить их без интернета.</value>
+  </data>
+  <data name="KayBackup" xml:space="preserve">
+    <value>Копии заменённых файлов сохранены в {0}</value>
   </data>
   <data name="KayNewer" xml:space="preserve">
-    <value>Сохранена более новая версия Kay v{0}</value>
+    <value>Сохранена более новая версия звуков Kay v{0}</value>
   </data>
   <data name="KayConflict" xml:space="preserve">
     <value>Нашёл изменённый файл «{0}». Перемести его или переименуй и повтори попытку.</value>
@@ -1091,7 +1115,7 @@
     <value>Проверь путь к файлу настроек игры</value>
   </data>
   <data name="KayWriteError" xml:space="preserve">
-    <value>Проверь доступ к папке, закрой открытые файлы фильтров и повтори попытку</value>
+    <value>Проверь доступ к папке, закрой открытые звуковые файлы и повтори попытку</value>
   </data>
   <data name="KayInvalid" xml:space="preserve">
     <value>Проверка файлов Kay не прошла. Обновление не установлено.</value>
@@ -1103,6 +1127,6 @@
     <value>Проверяю выпуск на GitHub…</value>
   </data>
   <data name="KayInstalling" xml:space="preserve">
-    <value>Устанавливаю фильтры и озвучку…</value>
+    <value>Устанавливаю звуки Kay…</value>
   </data>
 </root>
