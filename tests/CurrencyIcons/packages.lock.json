@@ -31,8 +31,8 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.Web.WebView2": "[1.0.4402.50, )",
-          "Poe2Pricer.Core": "[2.4.0, )",
-          "Poe2Pricer.Ui": "[2.4.0, )",
+          "Poe2Pricer.Core": "[2.4.1, )",
+          "Poe2Pricer.Ui": "[2.4.1, )",
           "Velopack": "[1.2.161, )"
         }
       },
@@ -47,7 +47,7 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "Poe2Pricer.Core": "[2.4.0, )"
+          "Poe2Pricer.Core": "[2.4.1, )"
         }
       }
     },

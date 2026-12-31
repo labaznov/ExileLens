@@ -5,7 +5,7 @@
 
 Exile Lens shows prices next to rewards as you play. In Ritual, **red** marks a valuable item you haven't deferred, **green** marks a deferred item, and **dashed red** warns that a deferred reward may disappear. Choose the value threshold in Settings.
 
-**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Для перехода на 2.4.0 один раз скачайте архив вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows. Для Trade нужен Microsoft Edge WebView2 Runtime. На вкладке «Прайсчекер» выберите «Войти в Trade», войдите на официальном сайте и подтвердите «Использовать эту сессию».
+**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Для перехода на 2.4.1 один раз скачайте архив вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows. Для Trade нужен Microsoft Edge WebView2 Runtime. На вкладке «Прайсчекер» выберите «Войти в Trade», войдите на официальном сайте и подтвердите «Использовать эту сессию».
 
 <details>
 <summary>Preview the settings · Посмотреть настройки</summary>
@@ -34,6 +34,10 @@ gem rewards can use cached trade listings when you enable Trade for Expedition. 
 |---|---|
 | <img src="data/guide/waystone.png" width="440" alt="Waystone tooltip with its exact price at the right end of the title bar"> | <img src="data/guide/tablet.png" width="440" alt="Overseer Tablet tooltip with its exact price at the right end of the title bar"> |
 
+## New in 2.4.1
+
+The **Kay** tab now links to [Kay Endgame Uber Strict](https://pathofexile2.com/ru/item-filter/g3Y97yHE). In filter version 2.1.7, the only change from Strict is the cutoff for Uncut Skill Gems and Uncut Spirit Gems. Level 19 and below are hidden. Level 20 is visible. Support gems are unchanged. If all 81 Kay sounds are installed, you can switch filters without reinstalling them.
+
 ## New in 2.4.0
 
 **Stash totals.** Look in the bottom right corner of a supported special tab, including the redesigned Currency tab. The first amount covers all recognised stacks with known prices. The second covers stacks whose price **per item** is strictly above your cutoff (5 ex by default). Change it in **Settings → Prices and display**. Both totals use the local price book and round once to two decimal places in div. A partial total means some stacks could not be counted or priced.
@@ -54,7 +58,7 @@ Price check remembers the five most recent searches in `checker-accounts.json` b
 
 ### Kay sounds
 
-Open **Kay** to install all 81 sounds offline, then follow Endgame or Strict on the official PoE 2 website. Both subscriptions use the same sounds. You can keep your existing local filters. To use the subscription, select it in the game and reload it.
+Open **Kay** to install all 81 sounds offline, then follow Endgame, Strict or Uber Strict on the official PoE 2 website. All three subscriptions use the same sounds. You can keep your existing local filters. To use the subscription, select it in the game and reload it.
 
 If you have 2.1.0 or earlier, download this release manually once to switch to the new update source. If you use 2.2.0, update Exile Lens before updating Kay. Its old installer expects a retired filter archive.
 
@@ -71,12 +75,12 @@ The first comparison starts immediately. The default pause between comparisons i
 ### Kay
 
 1. Click **Install Kay sounds** to install all 81 sounds. The offline [Kay Sounds v2.1.3 pack](https://github.com/labaznov/poe2-kay-filters/releases/tag/v2.1.3) includes both Meh recordings and “You have to corrupt this!” Each time you open the tab, Exile Lens verifies the files and shows the number of sounds installed.
-2. Follow [Kay Endgame](https://pathofexile2.com/ru/item-filter/pdQR2XSQ) or [Kay Endgame Strict](https://pathofexile2.com/ru/item-filter/4DoRmJhJ). Sign in and confirm your subscription on the PoE 2 website. Exile Lens cannot see your subscriptions.
+2. Follow [Kay Endgame](https://pathofexile2.com/ru/item-filter/pdQR2XSQ), [Kay Endgame Strict](https://pathofexile2.com/ru/item-filter/4DoRmJhJ) or [Kay Endgame Uber Strict](https://pathofexile2.com/ru/item-filter/g3Y97yHE). Sign in and confirm your subscription on the PoE 2 website. Exile Lens cannot see your subscriptions.
 3. In PoE 2 settings, choose the subscribed filter and click ↻ next to it. Restart the game if needed.
 
 **Update from GitHub** checks for a new `Kay-Sounds.zip` only when clicked. The bundled pack supplies any missing voices. The update stops if a sound has personal edits. **Install Kay sounds** replaces older files with matching names in one click. It keeps a copy of modified or untracked originals in a `Kay-backup-…` folder beside `Kay` and shows the path. Identical files, unrelated sounds and existing filters stay untouched.
 
-**По-русски** · Во вкладке «Прайсчекер» укажите публичное имя аккаунта, найдите торговую вкладку, выберите размер и запустите оценку. Во вкладке Kay нажмите «Установить звуки Kay», чтобы установить полный набор из 81 записи. Старые звуки заменятся, а копии изменённых файлов останутся рядом с папкой Kay. Выберите Endgame или Strict, войдите на сайт PoE 2 и подтвердите подписку. В игре выберите фильтр из подписок, нажмите ↻ и при необходимости перезапустите игру. Кнопка «Обновить с GitHub» обновляет только звуки. Локальные фильтры сохраняются.
+**По-русски** · Во вкладке «Прайсчекер» укажите публичное имя аккаунта, найдите торговую вкладку, выберите размер и запустите оценку. Во вкладке Kay нажмите «Установить звуки Kay», чтобы установить полный набор из 81 записи. Старые звуки заменятся, а копии изменённых файлов останутся рядом с папкой Kay. Выберите Endgame, Strict или Uber Strict, войдите на сайт PoE 2 и подтвердите подписку. В игре выберите фильтр из подписок, нажмите ↻ и при необходимости перезапустите игру. Кнопка «Обновить с GitHub» обновляет только звуки. Локальные фильтры сохраняются.
 
 ## Features
 
@@ -178,10 +182,10 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
    The smaller `-framework-dependent.zip` requires the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Before opening the ZIP, compare its hash with the release's `SHA256SUMS.txt` and the public
    build log. With [GitHub CLI](https://cli.github.com/) you can also verify the GitHub build
-   attestation. For version 2.4.0, set the path to your download in PowerShell.
+   attestation. For version 2.4.1, set the path to your download in PowerShell.
 
    ```powershell
-   $zip = ".\ExileLens-2.4.0-win-x64.zip"
+   $zip = ".\ExileLens-2.4.1-win-x64.zip"
    Get-FileHash -Algorithm SHA256 $zip
    gh attestation verify $zip --repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml
    ```

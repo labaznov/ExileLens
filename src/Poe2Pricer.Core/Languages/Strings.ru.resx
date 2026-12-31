@@ -1113,8 +1113,11 @@
   <data name="KayStrict" xml:space="preserve">
     <value>Скрывает больше мелочей для быстрого фарма.</value>
   </data>
+  <data name="KayUberStrict" xml:space="preserve">
+    <value>Как Strict, но Uncut Skill Gem и Uncut Spirit Gem видны только с 20-го уровня. Камни поддержки без изменений.</value>
+  </data>
   <data name="KayAudio" xml:space="preserve">
-    <value>Один пакет для обоих фильтров. Установка без интернета заменит старые звуки и сохранит копии личных правок. Обновление с GitHub только по кнопке.</value>
+    <value>Один пакет для трёх фильтров. Если все 81 звук уже на месте, переустановка не нужна. Установка без интернета заменит старые звуки и сохранит копии личных правок. Обновление с GitHub только по кнопке.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
     <value>Установка звуков пока не подтверждена</value>
@@ -1133,6 +1136,9 @@
   </data>
   <data name="KaySubscribeStrict" xml:space="preserve">
     <value>Подписаться на Kay Endgame Strict</value>
+  </data>
+  <data name="KaySubscribeUberStrict" xml:space="preserve">
+    <value>Подписаться на Kay Endgame Uber Strict</value>
   </data>
   <data name="KayIncomplete" xml:space="preserve">
     <value>Не хватает файла «{0}». Установи звуки ещё раз или обнови их.</value>

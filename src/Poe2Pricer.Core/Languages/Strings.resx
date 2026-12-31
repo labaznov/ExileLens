@@ -1088,8 +1088,11 @@ What GGG has said about third-party tools, with the sources, and what that means
   <data name="KayStrict" xml:space="preserve">
     <value>Hides more small drops for faster mapping.</value>
   </data>
+  <data name="KayUberStrict" xml:space="preserve">
+    <value>Like Strict, but shows Uncut Skill Gems and Uncut Spirit Gems only from level 20. Support gems are unchanged.</value>
+  </data>
   <data name="KayAudio" xml:space="preserve">
-    <value>Installs sounds offline for both filters. Changed files with matching names are backed up and replaced. Click Update to check GitHub.</value>
+    <value>One offline pack for all three filters. Already have all 81 sounds? No need to reinstall. Changed files with matching names are backed up and replaced. Click Update to check GitHub.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
     <value>No sound pack verified yet</value>
@@ -1108,6 +1111,9 @@ What GGG has said about third-party tools, with the sources, and what that means
   </data>
   <data name="KaySubscribeStrict" xml:space="preserve">
     <value>Subscribe to Kay Endgame Strict</value>
+  </data>
+  <data name="KaySubscribeUberStrict" xml:space="preserve">
+    <value>Subscribe to Kay Endgame Uber Strict</value>
   </data>
   <data name="KayIncomplete" xml:space="preserve">
     <value>Missing file {0}. Reinstall or update the sounds.</value>

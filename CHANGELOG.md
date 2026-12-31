@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.4.1 · Kay Endgame Uber Strict
+
+- Subscribe to Kay Endgame Uber Strict from the Kay tab. Version 2.1.7 shows Uncut Skill Gems and Uncut Spirit Gems from level 20. Support gems follow Strict.
+- Keep your existing 81 Kay sounds when switching between the three subscriptions.
+
 ## 2.4.0 · Trade sign-in and stash totals
 
 - Sign in to Trade on the official site in a separate WebView2 window. A red warning lets you reconnect when the session expires.

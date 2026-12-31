@@ -1228,6 +1228,14 @@
                   </TextBlock>
                   <TextBlock Style="{StaticResource Hint}" Text="{views:Text KayStrict}" HorizontalAlignment="Left"/>
                 </StackPanel>
+                <Border Background="{StaticResource Line}" Height="1" Margin="14,0"/>
+                <StackPanel Margin="14,11">
+                  <TextBlock FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap">
+                    <Hyperlink x:Name="kayUberStrict" NavigateUri="https://pathofexile2.com/ru/item-filter/g3Y97yHE"
+                               RequestNavigate="OpenLink" Foreground="{StaticResource Accent}"><Run Text="{views:Text KaySubscribeUberStrict}"/> ↗</Hyperlink>
+                  </TextBlock>
+                  <TextBlock Style="{StaticResource Hint}" Text="{views:Text KayUberStrict}" HorizontalAlignment="Left"/>
+                </StackPanel>
               </StackPanel>
             </Border>
             <TextBlock Text="{views:Text KayHelp}" Style="{StaticResource Hint}" Margin="0,12,0,4" HorizontalAlignment="Left" FontSize="13"/>

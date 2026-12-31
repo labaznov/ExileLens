@@ -48,6 +48,12 @@ internal static class KayTests
                 window.FindName("kayEndgame") is Hyperlink a && window.FindName("kayStrict") is Hyperlink b &&
                 a.NavigateUri.AbsoluteUri == "https://pathofexile2.com/ru/item-filter/pdQR2XSQ" &&
                 b.NavigateUri.AbsoluteUri == "https://pathofexile2.com/ru/item-filter/4DoRmJhJ");
+            check("F10 §1 Uber Strict opens the third GGG subscription",
+                window.FindName("kayUberStrict") is Hyperlink uber &&
+                uber.NavigateUri.AbsoluteUri == "https://pathofexile2.com/ru/item-filter/g3Y97yHE");
+            check("F10 §2 All languages explain the level 20 threshold beside the subscription",
+                Texts.Languages.All(l => Texts.In(l, "KaySubscribeUberStrict").Contains("Kay Endgame Uber Strict") &&
+                    Texts.In(l, "KayUberStrict").Contains("20")));
             check("K2 §1 Install and subscribe are separate actions in Russian",
                 Texts.In("ru", "KayInstall") == "Установить звуки Kay" &&
                 Texts.In("ru", "KaySubscribe") == "Подписаться на Kay Endgame" &&

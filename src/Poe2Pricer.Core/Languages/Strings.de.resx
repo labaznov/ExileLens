@@ -1091,8 +1091,11 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
   <data name="KayStrict" xml:space="preserve">
     <value>Blendet beim schnellen Farmen mehr Kleinfunde aus.</value>
   </data>
+  <data name="KayUberStrict" xml:space="preserve">
+    <value>Wie Strict, zeigt aber Uncut Skill Gems und Uncut Spirit Gems erst ab Stufe 20. Unterstützungsgemmen bleiben unverändert.</value>
+  </data>
   <data name="KayAudio" xml:space="preserve">
-    <value>Offline-Installation für beide Filter. Geänderte Dateien mit gleichem Namen werden gesichert und ersetzt. Nur ein Klick auf Aktualisieren ruft GitHub auf.</value>
+    <value>Ein Offline-Paket für alle drei Filter. Sind alle 81 Sounds installiert, ist keine Neuinstallation nötig. Geänderte Dateien mit gleichem Namen werden gesichert und ersetzt. Nur ein Klick auf Aktualisieren ruft GitHub auf.</value>
   </data>
   <data name="KayReady" xml:space="preserve">
     <value>Noch kein Soundpaket bestätigt</value>
@@ -1111,6 +1114,9 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
   </data>
   <data name="KaySubscribeStrict" xml:space="preserve">
     <value>Kay Endgame Strict abonnieren</value>
+  </data>
+  <data name="KaySubscribeUberStrict" xml:space="preserve">
+    <value>Kay Endgame Uber Strict abonnieren</value>
   </data>
   <data name="KayIncomplete" xml:space="preserve">
     <value>Datei fehlt – {0}. Installiere die Sounds erneut oder aktualisiere sie.</value>

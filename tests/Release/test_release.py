@@ -62,18 +62,26 @@ class ReleaseTests(TestCase):
             self.assertIn("poe2-kay-filters/releases/tag/v2.1.3)", Path(document).read_text(encoding="utf-8"))
 
     def test_kay_subscriptions(self):
-        """K2 §1–2. The manual and both browser links describe subscription, not installation."""
+        """K2 §1–2, F10 §1–3. The manual and all three browser links describe subscription, not installation."""
         for document in ("README.md", "data/guide/README.html"):
             text = Path(document).read_text(encoding="utf-8")
             self.assertIn("Install Kay sounds", text)
             self.assertIn("81", text)
             self.assertNotIn("Kay-Filters.zip", text)
-            for key in ("pdQR2XSQ", "4DoRmJhJ"):
+            for key in ("pdQR2XSQ", "4DoRmJhJ", "g3Y97yHE"):
                 self.assertIn("https://pathofexile2.com/ru/item-filter/" + key, text)
         for language in ("", ".ru", ".de"):
             strings = ET.parse(f"src/Poe2Pricer.Core/Languages/Strings{language}.resx")
-            for key in ("KaySubscribe", "KaySubscribeStrict", "KayAccount", "KayIncomplete"):
+            for key in ("KaySubscribe", "KaySubscribeStrict", "KaySubscribeUberStrict", "KayUberStrict", "KayAccount", "KayIncomplete"):
                 self.assertTrue(strings.findtext(f".//data[@name='{key}']/value"))
+
+    def test_uber_strict_guide(self):
+        """F10 §2–3. Both guides describe the versioned gem cutoff and shared sounds."""
+        for document in ("README.md", "data/guide/README.html"):
+            text = Path(document).read_text(encoding="utf-8")
+            for phrase in ("Kay Endgame Uber Strict", "2.1.7", "Uncut Skill Gem", "Uncut Spirit Gem", "81"):
+                with self.subTest(document=document, phrase=phrase):
+                    self.assertIn(phrase, text)
 
     def test_version(self):
         """F3 §1. A local build identifies the stable Exile Lens version."""
