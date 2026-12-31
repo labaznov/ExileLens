@@ -21,10 +21,20 @@ public sealed record Settings
     // (TooltipGameWindow.Exact).
     public string ExactKey { get; init; } = "Alt+D";
 
-    // Automatic trade prices for waystone/tablet tooltips and Expedition gems;
-    // off, no new automatic lookups are scheduled. For waystones and tablets,
-    // the exact-price key (ExactKey) asks even while it is off.
+    // The old master setting alone cannot enable any in-game Trade request.
     public bool LiveTradePrice { get; init; } = true;
+    public bool TradeWaystones { get; init; }
+    public bool TradeTablets { get; init; }
+    public bool TradeGems { get; init; }
+
+    internal bool Allows(Market.TradeSource source) => source switch
+    {
+        Market.TradeSource.WaystoneKey => LiveTradePrice && TradeWaystones,
+        Market.TradeSource.TabletKey => LiveTradePrice && TradeTablets,
+        Market.TradeSource.Gem => LiveTradePrice && TradeGems,
+        Market.TradeSource.Profile or Market.TradeSource.FindTabs or Market.TradeSource.Exact or Market.TradeSource.Wider => true,
+        _ => false,
+    };
 
     // Trade prices (live and profile): Instant Buyout only (false), or also sellers online in
     // person (true) — TradeClient.InPerson.
@@ -74,6 +84,9 @@ public sealed record Settings
     // Highlight Ritual rewards strictly above this unrounded value in Exalted Orbs.
     public bool HighlightDefer { get; init; } = true;
     public decimal DeferAboveExalted { get; init => field = value >= 0 ? value : 20; } = 20;
+
+    // Independent of the unit and floor used for individual price labels.
+    public decimal StashAboveExalted { get; init => field = value >= 0 ? value : 5; } = 5;
 
     public Market.CheckerSettings Checker { get; init => field = value?.Valid() == true ? value : new(); } = new();
 

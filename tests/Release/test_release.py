@@ -10,6 +10,18 @@ import xml.etree.ElementTree as ET
 class ReleaseTests(TestCase):
     """F1. Check the release inputs and the exact ZIPs offered to users."""
 
+    def test_trade_session(self):
+        """F9 §2. Both download instructions and the multilingual guide explain sign-in."""
+        text = Path("README.md").read_text(encoding="utf-8")
+        guide = Path("data/guide/README.html").read_text(encoding="utf-8")
+        for phrase in ("WebView2", "Sign in to Trade", "Sign out", "trade-requests.log", "5 ex"):
+            self.assertIn(phrase, text)
+        for label in ("Sign in to Trade", "Войти в Trade", "Bei Trade anmelden"):
+            self.assertIn(label, guide)
+        for stale in ("without a login or session cookie", "without an account or session",
+                      "без учётной записи и игровой сессии", "ohne Konto oder Sitzung"):
+            self.assertNotIn(stale, text + guide)
+
     def test_checker_release(self):
         """F6 §1. The release includes the live timer and current build verification instructions."""
         version = ET.parse("Directory.Build.props").findtext(".//Version")
@@ -175,8 +187,13 @@ class ReleaseTests(TestCase):
                     self.assertNotIn("..", member.split("/"))
                     self.assertNotRegex(member.lower(), r"/(\.git|\.local|diagnostics|tests|ninja|fixtures)/|/(settings\.json|log\.txt)$|\.(pdb|lnk)$")
                 for required in ("ExileLens.exe", "ExileLens.dll", "ExileLens.ico", "Poe2Pricer.Core.dll", "LICENSE",
+                                 "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.Wpf.dll", "WebView2Loader.dll",
+                                 "data/ui/stash-orbs-ornate.png",
                                  "THIRD_PARTY_NOTICES.md", "data/catalog/catalog.json", "data/catalog/recognition-model.json"):
                     self.assertIn("ExileLens/" + required, files)
                 self.assertEqual(archive.read("ExileLens/ExileLens.ico"), Path("assets/ExileLens.ico").read_bytes())
+                for data in ("data/ui/stash-orbs-ornate.png",):
+                    self.assertEqual(archive.read("ExileLens/" + data), Path(data).read_bytes())
+                self.assertFalse(any(re.search(r"(?i)(?:^|/)(?:trade-browser|checker-accounts\.json|checker-prices\.json|[^/]*\.log)(?:/|$)", f) for f in files))
                 self.assertEqual("ExileLens/coreclr.dll" in files, index == 0)
         self.assertEqual(sorted((folder / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines()), sorted(sums))

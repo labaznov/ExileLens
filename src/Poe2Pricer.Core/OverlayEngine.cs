@@ -112,7 +112,7 @@ public sealed class OverlayEngine : IDisposable
     private bool busy; // a look or follow is running
     private bool glanceBusy;
     private bool readAgain; // the window changed while a follow was running
-    private bool exactAsked; // the exact-price key came while a follow was running
+    private IOpenWindow? exactAsked; // keep the target of an exact-price key pressed during follow
     private bool hiddenByKey; // the automatic scan leaves it hidden until no window is open
     private bool keyWaiting; // the key came while a look or follow was running
     private bool rebindWaiting; // own ratings changed while a look or follow was running
@@ -278,7 +278,7 @@ public sealed class OverlayEngine : IDisposable
             {
                 // The follow running holds the window from before the key and puts it back when
                 // it ends: the key is applied to its result then (review before 1.2.0).
-                exactAsked = true;
+                exactAsked = exact;
                 readAgain = true;
             }
             else
@@ -717,10 +717,10 @@ public sealed class OverlayEngine : IDisposable
             return;
         }
         open = next;
-        if (exactAsked)
+        if (exactAsked is { } previous)
         {
-            exactAsked = false;
-            open = TooltipGameWindow.Exact(open) ?? open;
+            exactAsked = null;
+            open = TooltipGameWindow.Exact(open, previous) ?? open;
         }
         await LabelAsync(frame, started);
     }
@@ -1063,7 +1063,7 @@ public sealed class OverlayEngine : IDisposable
     {
         log(hiddenByKey ? "hidden: hotkey" : "hidden");
         generation++;
-        exactAsked = false;
+        exactAsked = null;
         follow.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         glance.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
         HideOverlay();

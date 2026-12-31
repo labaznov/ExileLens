@@ -27,6 +27,8 @@ internal static class CheckerScheduleTests
         await Pace(check, icons);
         await Limits(check, icons);
         await Discovery(check, icons);
+        await Budget(check, icons);
+        await Journal(check, icons, root.Path);
         await Changes(check, icons);
         check("P3 §3 Every window language explains the check and both waits", Texts.Languages.All(l =>
             Texts.In(l, "CheckerHint").Contains("GGG") && Texts.In(l, "CheckerInterval").Length > 0 && Texts.In(l, "CheckerNext", "00:17").Contains("00:17")
@@ -204,6 +206,69 @@ internal static class CheckerScheduleTests
         check("P3 §2 Stopping cannot reset the shared deadline", stopped.Site.Events.SequenceEqual(["P0", "P1795", "G1795"]));
     }
 
+    private static async Task Budget(Action<string, bool> check, IconStore icons)
+    {
+        using var fallback = new Tab(icons);
+        fallback.Site.Refusals[1] = int.MinValue;
+        fallback.Site.Refusals[2] = int.MaxValue;
+        await fallback.View.LoadCommand.ExecuteAsync(null);
+        check("P8 §3 The first fallback input is an explicit zero", fallback.Site.Zero);
+        check("P8 §3 Zero and past deadlines cannot spin", fallback.Site.Events.SequenceEqual(["P0", "P60", "P120", "G120"]));
+        using var search = new Tab(icons);
+        search.Site.Refusals[1] = 5;
+        search.Site.Refusals[2] = -9;
+        search.Site.Refusals[3] = 64;
+        await search.View.LoadCommand.ExecuteAsync(null);
+        check("P8 §3 A third rejection ends discovery without another countdown",
+            search.Site.Events.SequenceEqual(["P0", "P5", "P14"]) && search.Clock.Seconds == 14 &&
+            search.View.Idle && search.View.Timer == "" && search.View.Status.Contains("429") && search.View.Tabs.Count == 0);
+        await search.View.LoadCommand.ExecuteAsync(null);
+        check("P8 §3 A new action respects the last refusal before starting",
+            search.Site.Events.SequenceEqual(["P0", "P5", "P14", "P78", "G78"]) && search.View.Tabs.Count == 1);
+
+        using var pages = new Tab(icons);
+        pages.Site.Pages = 2;
+        pages.Site.Refusals[1] = 1;
+        pages.Site.Refusals[3] = 2;
+        pages.Site.Refusals[5] = 3;
+        await pages.View.LoadCommand.ExecuteAsync(null);
+        check("P8 §3 One discovery shares its two retries across search and all fetch pages",
+            pages.Site.Events.SequenceEqual(["P0", "P1", "G1", "G3", "G3"]) && pages.View.Status.Contains("429"));
+
+        using var items = new Tab(icons);
+        await items.Select(4);
+        items.Site.Refusals[1] = 2;
+        items.Site.Refusals[5] = 3;
+        items.Site.Refusals[7] = 4;
+        await items.View.CheckCommand.ExecuteAsync(null);
+        check("P8 §3 Distinct items cannot reset the retry budget and completed quotes survive",
+            items.Site.Events.SequenceEqual(["P0", "P2", "G2", "P32", "G32", "G35", "P65"]) &&
+            items.View.Tiles.Count(t => t.Quote?.Divine == 7) == 2 && items.View.Status.Contains("429") && items.View.Idle);
+        check("P8 §3 The stop message explains the 429 in every language",
+            Texts.Languages.All(l => Texts.In(l, "CheckerExhausted", 30).Contains("429")));
+    }
+
+    private static async Task Journal(Action<string, bool> check, IconStore icons, string folder)
+    {
+        using var tab = new Tab(icons, journal: folder);
+        tab.Site.Refusals[1] = 3;
+        await tab.View.LoadCommand.ExecuteAsync(null);
+        tab.View.Selected = tab.View.Tabs.Single();
+        tab.View.Size = 12;
+        await tab.View.CheckCommand.ExecuteAsync(null);
+        await tab.View.CheckCommand.ExecuteAsync(null);
+        string file = Path.Combine(folder, "trade-requests.log");
+        string[] lines = File.Exists(file) ? File.ReadAllLines(file) : [];
+        var sends = lines.Where(s => s.Contains("event=start")).ToArray();
+        check("P8 §1 A refusal and a cache hit yield exactly one start per actual send",
+            sends.Length == 5 && sends.Length == tab.Site.Events.Count && lines.Length == 10 &&
+            sends[0].Contains("source=FindTabs step=Search attempt=1") && sends[1].Contains("source=FindTabs step=Search attempt=2")
+            && sends[2].Contains("source=FindTabs step=Fetch attempt=1") && sends[3].Contains("source=Exact step=Search attempt=1")
+            && sends[4].Contains("source=Exact step=Fetch attempt=1") && lines.Count(s => s.Contains("status=429")) == 1);
+        check("P8 §1 No account name, tab content or URLs in the request log", lines.Length > 0 &&
+            lines.All(s => !s.Contains(tab.View.Account) && !s.Contains("Seller#") && !s.Contains("/api/") && !s.Contains("Ring")));
+    }
+
     private static async Task Changes(Action<string, bool> check, IconStore icons)
     {
         using var tab = new Tab(icons);
@@ -232,15 +297,19 @@ internal static class CheckerScheduleTests
         public List<string> Messages { get; } = [];
         public CheckerViewModel View { get; }
         private readonly TradeClient trade;
+        private readonly Folder logs = new();
 
-        public Tab(IconStore icons, CheckerViewModel? view = null, string league = "League")
+        public Tab(IconStore icons, CheckerViewModel? view = null, string league = "League", string? journal = null)
         {
             View = view ?? new CheckerViewModel(new CheckerSettingsViewModel(new CheckerSettings()));
             View.Account = "Owner#724";
             var book = new PriceBook(league);
             book.UseCurrencyRate(JsonNode.Parse("""{"core":{"primary":"divine","rates":{"exalted":173,"chaos":9}}}""")!);
             Site = new Market(Clock);
-            trade = new TradeClient(() => book, handler: Site, clock: Clock);
+            trade = new TradeClient(() => book, handler: Site, clock: Clock)
+            {
+                Journal = new TradeJournal(journal ?? logs.Path, Clock),
+            };
             CheckerBinding.Connect(View, trade, () => book, icons, [], schedule: Clock);
             View.PropertyChanged += (_, e) =>
             {
@@ -290,7 +359,11 @@ internal static class CheckerScheduleTests
             return probe.IsFaulted && probe.Exception?.InnerException is TradeNotAskedException;
         }
 
-        public void Dispose() => trade.Dispose();
+        public void Dispose()
+        {
+            trade.Dispose();
+            logs.Dispose();
+        }
     }
 
     // Refusals are keyed by request ordinal. A negative duration encodes an HTTP date.
@@ -300,6 +373,8 @@ internal static class CheckerScheduleTests
         public List<int> Starts { get; } = [];
         public Dictionary<int, int> Refusals { get; } = [];
         public string Rule { get; set; } = "100:10:60";
+        public int Pages { get; set; } = 1;
+        public bool Zero { get; private set; }
         public bool Error { get; set; }
         private string? type;
 
@@ -317,13 +392,21 @@ internal static class CheckerScheduleTests
             if (Refusals.TryGetValue(Events.Count, out int seconds))
             {
                 reply.StatusCode = HttpStatusCode.TooManyRequests;
-                if (seconds > 0)
+                if (seconds == int.MinValue)
+                    reply.Headers.RetryAfter = new(TimeSpan.Zero);
+                else if (seconds == int.MaxValue)
+                    reply.Headers.RetryAfter = new(clock.GetUtcNow().AddSeconds(-38));
+                else if (seconds > 0)
                     reply.Headers.RetryAfter = new(TimeSpan.FromSeconds(seconds));
-                if (seconds < 0)
+                else if (seconds < 0)
                     reply.Headers.RetryAfter = new(clock.GetUtcNow().AddSeconds(-seconds));
+                if (Events.Count == 1)
+                    Zero = reply.Headers.RetryAfter?.Delta == TimeSpan.Zero;
             }
             else if (Error)
                 reply.StatusCode = HttpStatusCode.ServiceUnavailable;
+            else if (post && Pages > 1)
+                reply.Content = JsonContent.Create(new { id = "k", total = 11, result = Enumerable.Range(0, 11).Select(i => "lot" + i) });
             else if (post)
                 reply.Content = JsonContent.Create(new { id = "k", total = 1, result = new[] { "lot" } });
             else

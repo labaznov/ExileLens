@@ -25,6 +25,8 @@
     <!-- Setup, uninstall and self-updates of an installed copy (Updates.cs, Program.Main). The
          version must match the vpk tool that packs the release (tools/build_release.py). -->
     <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <InternalsVisibleTo Include="CurrencyIcons" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../../data/ui/**" LinkBase="data/ui" CopyToOutputDirectory="PreserveNewest" />

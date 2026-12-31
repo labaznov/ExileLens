@@ -30,7 +30,6 @@ import json
 import os
 import sys
 import tempfile
-import urllib.request
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -62,8 +61,7 @@ def trade_index(path):
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     else:
-        with urllib.request.urlopen(urllib.request.Request(wm.TRADE_STATS, headers={"User-Agent": "poe2pricer-tools (local)"})) as r:
-            data = json.load(r)
+        data = wm.trade_stats()
     by_text, by_id = defaultdict(set), defaultdict(set)
     for group in data["result"]:
         if group["id"] != "explicit":

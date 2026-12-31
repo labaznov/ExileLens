@@ -4,7 +4,10 @@ using Tune = Poe2Pricer.Core.Tuning.Stash;
 
 namespace Poe2Pricer.Core;
 
-public sealed record StashTabWindow(string Kind, UiMode Mode, int OffsetX, int OffsetY, double AnchorScore);
+public sealed record StashTabWindow(string Kind, UiMode Mode, int OffsetX, int OffsetY, double AnchorScore)
+{
+    internal bool Alternate { get; init; }
+}
 
 // Present: the slot shows the item on the blue cell ground; an empty slot shows a grey
 // silhouette of its item on a dark ground. Name: from the tab's table, else from the symbol
@@ -13,7 +16,7 @@ public sealed record StashTabWindow(string Kind, UiMode Mode, int OffsetX, int O
 // Petition Splinter on the Ritual tab).
 // Covered: a popup (tooltip, "Inspect" box, the help text over the top row) lies on the slot's
 // lower edge, where its label goes.
-public sealed record StashSlot(int Index, string? Name, Box Bounds, bool Present, double Blue, bool Free = false, string? NamedBy = null, string[]? Alternatives = null, bool Covered = false);
+public sealed record StashSlot(int Index, string? Name, Box Bounds, bool Present, double Blue, bool Free = false, string? NamedBy = null, string[]? Alternatives = null, bool Covered = false, int? Count = null);
 
 // Special stash tabs (Orbs, Essence, Delirium, Breach, Ritual, Abyss, Expedition): each item
 // has a fixed slot, so the position is the identity — tiered currency shares its art ("II",
@@ -22,7 +25,7 @@ public sealed record StashSlot(int Index, string? Name, Box Bounds, bool Present
 // (…StashTabLayout tables). A slot without a name (none at present) is named by symbol once
 // filled. A tab is recognised by its background art between the slots, not by its name or
 // colour (both chosen by the player) nor by the tab symbol (the keyboard UI shows it only in
-// the tab list, which can be closed). Only unit prices are wanted: no stack numbers read.
+// the tab list, which can be closed). The window reads counts after checking occlusion.
 public sealed class StashTabReader
 {
     private sealed record Region(int X, int Y, int Width, int Height);
@@ -34,7 +37,7 @@ public sealed class StashTabReader
     // Other: one inactive button (Breach, Tablets); Others: several (Socketable has five).
     private sealed record SubtabSpec(Region Active, Region? Other, Region[]? Others);
 
-    private sealed record TabSpec(string Kind, string Template, string[] Categories, SlotSpec[] Slots, Region[]? Masks, SubtabSpec? ActiveSubtab);
+    private sealed record TabSpec(string Kind, string Template, string[] Categories, SlotSpec[] Slots, Region[]? Masks, SubtabSpec? ActiveSubtab, string? Alternate);
 
     private sealed record Layout(Region TemplateArea, Region ControllerOffset, TabSpec[] Tabs);
 
@@ -43,7 +46,7 @@ public sealed class StashTabReader
 
     // Tiles: background only (slots masked); Full: the whole area incl. slot frames, which tells
     // sub-tabs with the same background apart (Socketable) when their buttons are covered.
-    private sealed record Tab(TabSpec Spec, Tile[] Tiles, Tile[] Full);
+    private sealed record Tab(TabSpec Spec, Tile[] Tiles, Tile[] Full, Tile[]? Alternate);
 
     private readonly Layout layout;
     private readonly Tab[] tabs;
@@ -109,7 +112,18 @@ public sealed class StashTabReader
                 var template = HighPass(full);
                 using var mask = new Mat();
                 Cv2.Resize(fullMask, mask, new Size(width, height), 0, 0, InterpolationFlags.Nearest);
-                return new Tab(spec, Tiles(template, (x, y) => mask.At<byte>(y, x) != 0), Tiles(template, (_, _) => true));
+                bool Background(int x, int y) => mask.At<byte>(y, x) != 0;
+                Tile[]? alternate = null;
+                // The ornate Currency background has the same slots as the plain one.
+                // Its reference already excludes the items and is stored at detector size.
+                if (spec.Alternate is { } file)
+                {
+                    using var art = Cv2.ImRead(Path.Combine(uiDirectory, file), ImreadModes.Grayscale);
+                    if (art.Empty())
+                        throw Texts.Failure(m => new InvalidDataException(m), "MissingFile", file);
+                    alternate = Tiles(HighPass(art), Background);
+                }
+                return new Tab(spec, Tiles(template, Background), Tiles(template, (_, _) => true), alternate);
             })
             .ToArray();
         // The tab's bare ground (the frames between two tabs, IsBlank), one per UI: the
@@ -213,7 +227,9 @@ public sealed class StashTabReader
             {
                 if (kind is not null && tab.Spec.Kind != kind)
                     continue;
-                double score = Score(image, tab.Tiles);
+                double primary = Score(image, tab.Tiles);
+                double alternate = tab.Alternate is { } tiles ? Score(image, tiles) : double.NegativeInfinity;
+                double score = Math.Max(primary, alternate);
                 if (score < minimumScore)
                     continue;
                 double rank = score;
@@ -234,7 +250,7 @@ public sealed class StashTabReader
                 }
                 if (rank <= (best?.AnchorScore ?? 0))
                     continue;
-                best = new(tab.Spec.Kind, mode, dx, dy, rank);
+                best = new(tab.Spec.Kind, mode, dx, dy, rank) { Alternate = alternate > primary };
             }
         }
         return best;
@@ -327,9 +343,10 @@ public sealed class StashTabReader
             if (seen.Width > 2 * Ring && seen.Height > 2 * Ring)
             {
                 using var roi = new Mat(bgr, seen);
-                // Dark idols can miss the art brightness test even when the game draws
-                // a stack number. Require both the slot ground and the outlined digits.
-                if (!present && blue >= Tune.MinimumBlue && window.Kind == "Socketable Idole")
+                // Dark idols and items on the ornate Currency tab can miss the art brightness
+                // test. Require both the slot ground and the outlined digits on those layouts.
+                if (!present && blue >= Tune.MinimumBlue &&
+                    (window.Kind == "Socketable Idole" || window is { Kind: "Orbs", Alternate: true }))
                     present = HasStackNumber(roi);
                 using var lettering = GameText.Surround(roi);
                 strips[i] = Darkest(roi, new Rect(0, roi.Height - Ring, roi.Width, Ring), lettering);

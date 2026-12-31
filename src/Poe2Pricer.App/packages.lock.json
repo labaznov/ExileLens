@@ -2,6 +2,12 @@
   "version": 1,
   "dependencies": {
     "net10.0-windows10.0.22621": {
+      "Microsoft.Web.WebView2": {
+        "type": "Direct",
+        "requested": "[1.0.4402.50, )",
+        "resolved": "1.0.4402.50",
+        "contentHash": "iSd5GL/Ifyy2zhbv8u8SYpMnqeIADW4nO6b3n5kaK0OOSz15GaQS8K9YmbVyYwYR4i53d7A1IJstMlamos9Uzg=="
+      },
       "Velopack": {
         "type": "Direct",
         "requested": "[1.2.161, )",
@@ -34,11 +40,17 @@
         "type": "Project",
         "dependencies": {
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "Poe2Pricer.Core": "[2.0.0, )"
+          "Poe2Pricer.Core": "[2.4.0, )"
         }
       }
     },
     "net10.0-windows10.0.22621/win-x64": {
+      "Microsoft.Web.WebView2": {
+        "type": "Direct",
+        "requested": "[1.0.4402.50, )",
+        "resolved": "1.0.4402.50",
+        "contentHash": "iSd5GL/Ifyy2zhbv8u8SYpMnqeIADW4nO6b3n5kaK0OOSz15GaQS8K9YmbVyYwYR4i53d7A1IJstMlamos9Uzg=="
+      },
       "OpenCvSharp4.runtime.win": {
         "type": "Transitive",
         "resolved": "4.11.0.20250507",

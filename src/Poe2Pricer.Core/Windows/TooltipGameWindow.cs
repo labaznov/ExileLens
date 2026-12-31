@@ -9,8 +9,8 @@ namespace Poe2Pricer.Core;
 // The tooltip of a waystone or a tablet, wherever it opens (the map stash tab, the inventory):
 // found by the title bar of a magic or rare item, told by its title ("Waystone (Tier 15)",
 // "Overseer Tablet"), read by OCR (WaystoneTooltip, TabletTooltip) and priced on the trade
-// site (ITradePrices) in the vocabulary of a profile (WaystoneProfile.Choose,
-// TabletSettings.For), or as itself without one. The price stands at the right end of the
+// site (ITradePrices) only on the exact-price key. Profile matching remains local.
+// The price stands at the right end of the
 // title bar.
 // The stash window comes before this one in GameWindows.Standard and, while it is open, reads
 // the tooltips through this window itself (LookAsync hosted, ITooltipHost): the tooltip of a
@@ -134,7 +134,15 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
 
         public bool SameValues(Reading other) => Waystone is not null ? Waystone.SameValues(other.Waystone!) : Tablet!.SameValues(other.Tablet!);
 
-        public Reading Merge(Reading later) => Waystone is not null ? new(Waystone.Merge(later.Waystone!), null) : new(null, Tablet!.Merge(later.Tablet!));
+        // Filling a gap gives the same price inputs in either order. If the order matters,
+        // two known values disagree: keep only the new frame and drop the previous key.
+        public Reading Merge(Reading later)
+        {
+            var combined = Fill(later);
+            return combined.SameValues(later.Fill(this)) ? combined : later;
+        }
+
+        private Reading Fill(Reading later) => Waystone is not null ? new(Waystone.Merge(later.Waystone!), null) : new(null, Tablet!.Merge(later.Tablet!));
     }
 
     // The title first (two lines of text, cheap): only a waystone's or a tablet's tooltip is
@@ -317,30 +325,24 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
         public int Count;
     }
 
-    // Priced: the trade site was asked for this reading (with or without an answer); asked
-    // again when the reading's values change, or AskAgainAfter without an answer.
-    // The exact-price key on a shown tooltip: asked anew, as the item is (Exact), until another
-    // item's tooltip comes. null: the window is not a tooltip's.
+    // Exact is a one-shot request. Following a tooltip cannot renew it.
     // A window that holds a tooltip as its content (the stash): the key reaches the tooltip.
-    public static IOpenWindow? Exact(IOpenWindow open)
+    public static IOpenWindow? Exact(IOpenWindow open, IOpenWindow? previous = null)
     {
-        if (open is ITooltipHost host)
-            return host.Tooltip is Open held ? host.WithTooltip(Exact(held)) : null;
-        if (open is not Open shown)
+        static Open? Shown(IOpenWindow window) => (window is ITooltipHost host ? host.Tooltip : window) as Open;
+        if (Shown(open) is not { } shown)
+            return null;
+        if (previous is not null && (Shown(previous) is not { } before ||
+            !shown.Reading.SameItem(before.Reading) || !shown.Reading.SameValues(before.Reading)))
             return null;
         shown.Fetch?.Cancel.Cancel();
-        return shown with { Exact = true, Answer = null, Fetch = null, Priced = false };
-    }
-
-    private static Open Exact(Open shown)
-    {
-        shown.Fetch?.Cancel.Cancel();
-        return shown with { Exact = true, Answer = null, Fetch = null, Priced = false };
+        var exact = shown with { Exact = true, Answer = null, Fetch = null };
+        return open is ITooltipHost host ? host.WithTooltip(exact) : exact;
     }
 
     // Answer: what the trade site said for this reading (null: not yet). Hosted: held by
     // another window (LookAsync hosted).
-    internal sealed record Open(TooltipGameWindow Kind, Box Tooltip, Reading Reading, double Popup, TradeAnswer? Answer, PriceFetch? Fetch = null, bool Priced = false, DateTimeOffset AskedAt = default, float[]? Look = null, bool Exact = false, InventoryWindow? Inventory = null, bool Hosted = false) : IOpenWindow
+    internal sealed record Open(TooltipGameWindow Kind, Box Tooltip, Reading Reading, double Popup, TradeAnswer? Answer, PriceFetch? Fetch = null, float[]? Look = null, bool Exact = false, InventoryWindow? Inventory = null, bool Hosted = false) : IOpenWindow
     {
         // The window that held this tooltip closes: the question to the trade site goes with it.
         internal void Drop() => Fetch?.Cancel.Cancel();
@@ -380,14 +382,14 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
             if (Fetch is { Taken: false } fetch && Answered(fetch))
             {
                 fetch.Taken = true;
-                return new Glance.Relabel(this with { Answer = fetch.Task.Result, Fetch = null, Priced = true, AskedAt = DateTimeOffset.UtcNow });
+                return new Glance.Relabel(this with { Answer = fetch.Task.Result, Fetch = null });
             }
             return Core.Glance.Unchanged;
         }
 
         // Read again: a number the OCR lost in one picture it may find in the next; what was
         // read before is kept where the new reading has nothing. A price belongs to the values
-        // it was asked with: when they change, it goes and is asked anew.
+        // it was asked with. When they change, another key press is needed.
         public async Task<IOpenWindow?> FollowAsync(GameCapture.Frame frame, LookContext context)
         {
             var boxes = Kind.Pipeline.WaystoneTooltips(frame.Image, frame.Popup);
@@ -420,7 +422,7 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
             bool sameValues = same && merged.SameValues(Reading);
             if (!sameValues)
                 Fetch?.Cancel.Cancel();
-            return this with { Tooltip = box, Reading = merged, Popup = frame.Popup, Answer = sameValues ? Answer : null, Fetch = sameValues ? Fetch : null, Priced = sameValues && Priced, Look = TitleLook(frame.Image, box, frame.Popup), Exact = same && Exact };
+            return this with { Tooltip = box, Reading = merged, Popup = frame.Popup, Answer = sameValues ? Answer : null, Fetch = sameValues ? Fetch : null, Look = TitleLook(frame.Image, box, frame.Popup), Exact = sameValues && Exact };
         }
 
         // A question finished and not cancelled: its answer stands. (A cancelled one returns
@@ -433,19 +435,19 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
             // glance whose window a follow replaced meanwhile, and the glance has marked the
             // answer taken by then; "…" stood for good (review before 1.2.0).
             if (Fetch is { } done && Answered(done))
-                return await (this with { Answer = done.Task.Result, Fetch = null, Priced = true, AskedAt = DateTimeOffset.UtcNow }).LabelAsync(frame, prices, context);
+                return await (this with { Answer = done.Task.Result, Fetch = null }).LabelAsync(frame, prices, context);
             var book = await prices;
             // The profile the question is asked in: waystone, of the saved profiles the one the
             // item has most in common with (WaystoneProfile.Choose); tablet, the kind's profile.
             // None: the item itself. Matches: whether the item meets every condition of it.
             string profileName;
             bool matches;
-            // Asked by itself with the live switch (Settings.LiveTradePrice); the exact-price key
-            // asks even while it is off: the user asked for this one item (21.10.2026).
+            // Only a new key press may authorise an in-game Trade lookup.
             // Nothing of the tooltip understood (a client language the program does not read):
             // no question, it would price any item of the tier or kind. Unidentified: no
             // question either, the base's price is not the item's.
-            bool tooltipPrice = (context.Settings.LiveTradePrice || Exact) && Reading.Understood && !Reading.Unidentified;
+            bool allowed = context.Settings.Allows(Reading.Waystone is null ? TradeSource.TabletKey : TradeSource.WaystoneKey);
+            bool tooltipPrice = allowed && Reading.Understood && !Reading.Unidentified && (Exact || Answer is not null || Fetch is not null);
             int tolerance;
             Func<ITradePrices, string, CancellationToken, Task<TradeAnswer>> ask;
             if (Reading.Waystone is { } waystone)
@@ -453,7 +455,7 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
                 var settings = context.Settings.Waystones;
                 var profile = Exact ? null : WaystoneProfile.Choose(settings, waystone);
                 (profileName, tolerance, matches) = (profile?.Name ?? "", settings.Tolerance, profile?.Matches(waystone, settings.Tolerance) ?? true);
-                ask = (source, league, token) => source.ForAsync(waystone, profile, tolerance, league, token);
+                ask = (source, league, token) => source.ForKeyAsync(waystone, tolerance, league, token);
             }
             else
             {
@@ -461,19 +463,14 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
                 var settings = context.Settings.Tablets;
                 var profile = Exact ? null : settings.For(tablet.Kind);
                 (profileName, tolerance, matches) = (profile?.Kind ?? "", settings.Tolerance, profile?.Matches(tablet, settings.Tolerance) ?? true);
-                ask = (source, league, token) => source.ForAsync(tablet, profile, tolerance, league, token);
+                ask = (source, league, token) => source.ForKeyAsync(tablet, tolerance, league, token);
             }
             string asIn = profileName.Length > 0 ? profileName : Texts.Get("TooltipExact");
             var fetch = Fetch;
-            var now = DateTimeOffset.UtcNow;
-            // No listing: asked again after AskAgainAfter; not asked (the site's limit, its
-            // refusal, no rates yet): once the site is free again, at the soonest TradeRetry.
-            bool askAgain = Priced && Price is null && Answer is { } said
-                && now - AskedAt > (said.Asked ? Tune.AskAgainAfter : Max(said.RetryIn, Tune.TradeRetry));
-            if (Price is null && (!Priced || askAgain) && fetch is null && tooltipPrice && Kind.Prices is { } source && !context.Observe)
+            if (Exact && fetch is null && tooltipPrice && Kind.Prices is { } source && !context.Observe)
             {
                 string what = Reading.What;
-                context.Log(askAgain ? $"{what} price: asking again" : $"{what} price: asking for {Reading.Title}{(Reading.Waystone is { } w ? ", " + Summary(w) : "")}, as {asIn}");
+                context.Log($"{what} price: requested by key");
                 var started = new PriceFetch();
                 var log = context.Log;
                 string league = book.League;
@@ -484,7 +481,7 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
                     {
                         var answer = await question(source, league, started.Cancel.Token);
                         log(answer.Price is { } price ? $"{what} price: {price.Divine:0.###} div from {price.Listings} listings ({price.Query})"
-                            : answer.Asked ? $"{what} price: none" : $"{what} price: not asked ({answer.Why}, again in {answer.RetryIn.TotalSeconds:0} s)");
+                            : answer.Asked ? $"{what} price: none" : $"{what} price: not asked ({answer.Why})");
                         return answer;
                     }
                     catch (OperationCanceledException)
@@ -494,9 +491,8 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
                     }
                     catch (Exception e) when (TradeClient.IsFault(e))
                     {
-                        // The network or the site failed: tried again like a refusal.
                         log($"{what} price: " + e.Message);
-                        return new TradeAnswer(null, NotAsked.Refused, Tune.TradeRetry);
+                        return new TradeAnswer(null, NotAsked.Unreachable, TradeClient.Down);
                     }
                 });
                 fetch = started;
@@ -513,18 +509,20 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
                 // No price yet at the title bar, a grey mark where it will stand: asking "…",
                 // no listing "–", the site busy "⏳" (21.10.2026: in the game the three
                 // looked alike, nothing at all).
-                string mark = fetch is not null ? "…" : Answer is { Asked: false } ? "⏳" : Priced ? "–" : "…";
+                string mark = fetch is not null ? "…" : Answer is { Asked: false } ? "⏳" : "–";
                 labels.Add(new(TitleBar(), null, mark, "ex", Tier.Low, false, Row: true, AlignRight: true));
             }
             string priceText = Price is not null ? labels[0].Text!
                 : !Reading.Understood ? Texts.Get("TooltipNotRead")
                 : Reading.Unidentified ? Texts.Get("TooltipUnidentified")
-                : !tooltipPrice ? Texts.Get("WaystonePriceOff")
+                : !allowed ? Texts.Get("TradeDisabled")
+                : !tooltipPrice && string.IsNullOrWhiteSpace(context.Settings.ExactKey) ? Texts.Get("TradeUnbound")
+                : !tooltipPrice ? Texts.Get("WaystonePriceOff", context.Settings.ExactKey)
                 : fetch is not null ? Texts.Get("WaystonePriceAsking")
                 : Answer is { Asked: false } busy ? busy.Reason()
                 : Texts.Get("WaystoneNoPrice");
             return new Picture(
-                this with { Fetch = fetch, AskedAt = fetch is not null && fetch != Fetch ? now : AskedAt, Priced = Priced && !(fetch is not null && fetch != Fetch) },
+                this with { Fetch = fetch, Exact = false },
                 labels.ToArray(),
                 null,
                 Reading.Waystone is { } ws ? Texts.Get("WaystoneStatus", ws.Tier, priceText) : Texts.Get("TabletStatus", Reading.Tablet!.Kind.Name, priceText),
@@ -535,14 +533,9 @@ public sealed class TooltipGameWindow(Pipeline pipeline, ITradePrices? prices = 
             );
         }
 
-        private static TimeSpan Max(TimeSpan a, TimeSpan b) => a > b ? a : b;
-
         // The right end of the title bar, where the price stands.
         private Box TitleBar() => new(Tooltip.X, Tooltip.Y, Math.Min(Tooltip.Width, Px(Tune.MaxWidth, Popup)) - Px(Tune.PriceInset, Popup), Px(Tuning.Titles.TwoLines, Popup));
 
-        private static string Summary(WaystoneReading r) =>
-            string.Join(", ", new[] { ("IIR", r.ItemRarity), ("pack", r.PackSize), ("rarity", r.MonsterRarity), ("eff", r.Effectiveness), ("drop", r.DropChance) }
-                .Where(p => p.Item2 is { } v && v > 0).Select(p => $"{p.Item1} {p.Item2}"));
     }
 }
 

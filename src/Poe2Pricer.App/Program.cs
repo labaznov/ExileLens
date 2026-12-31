@@ -195,9 +195,15 @@ public static class Program
         using var prices = new NinjaPrices(settings);
         var rumourBook = RumourBook.LoadCached();
         // The trade site, asked for waystone prices with poe.ninja's rates for the currencies.
-        using var trade = new TradeClient(() => prices.Ready, FileLog.Write);
+        var browser = new BrowserTrade(Settings.Folder);
+        using var trade = new TradeClient(() => prices.Ready, FileLog.Write, browser)
+        {
+            Journal = new TradeJournal(Settings.Folder, TimeProvider.System),
+            OverlaySettings = savedSettings,
+        };
         trade.InPerson = () => savedSettings.TradeInPerson;
-        using var gems = new GemPrices(trade, Path.Combine(Settings.Folder, "expedition-gems.json"), FileLog.Write, () => savedSettings.LiveTradePrice);
+        using var gems = new GemPrices(trade, Path.Combine(Settings.Folder, "expedition-gems.json"), FileLog.Write,
+            () => Volatile.Read(ref savedSettings) is { LiveTradePrice: true, TradeGems: true });
         // The rune chain of the map: learned from the remnant lists and the bars above the
         // remnants, forgotten with the next map (ChainTracker reads the game's Client.txt; until
         // it is found the chain stays off).
@@ -217,7 +223,13 @@ public static class Program
         var model = new MainViewModel(settings, [], rumourBook, runes: pipeline.Runes);
         CheckerBinding.Connect(model.Checker, trade, () => prices.Ready, pipeline.Icons,
             catalog.Values.Where(i => i.Kind == "currency").Select(i => i.NameEn), Path.Combine(Settings.Folder, "checker-prices.json"), TimeProvider.System);
+        model.Checker.History(Path.Combine(Settings.Folder, "checker-accounts.json"));
         model.Checker.Prepare = prices.GetAsync;
+        model.Checker.Connect = browser.Login;
+        model.Checker.Verify = browser.Ready;
+        model.Checker.Disconnect = browser.Disconnect;
+        model.Checker.Connected = browser.Connected;
+        browser.Expired = model.Checker.Expire;
         model.Quit += () => model.Checker.StopCommand.Execute(null);
         // The game's version (Client.txt): logged, and a line of the window while its number is
         // not the one this release was tested with (AppInfo.TestedGameVersion; a hotfix letter
@@ -515,6 +527,8 @@ public static class Program
             CheckUpdates();
         model.Settings.Saved += s =>
         {
+            trade.OverlaySettings = s;
+            Volatile.Write(ref savedSettings, s);
             Texts.Language = s.Language;
             layer.Options = s;
             gameConfig.Use(s.GameConfigFile);
@@ -666,7 +680,6 @@ public static class Program
         }
         CheckGameConfig();
         model.Settings.Saved += _ => CheckGameConfig();
-        model.Settings.Saved += s => savedSettings = s;
         engine.Draw += _ => app.Dispatcher.BeginInvoke(CheckGameConfig);
         if (gameConfig.Found)
             FileLog.Write($"Game settings: {gameConfig.File}, language {gameConfig.ClientLanguage}{(gameConfig.LanguageSupported ? "" : " (not read, English assumed)")}, UI Text Size {gameConfig.TextSize}, Popup Size {gameConfig.PopupSize.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}");
@@ -741,7 +754,8 @@ public static class Program
     {
         using var ninja = new NinjaClient();
         var book = ninja.PricesAsync(settings.League ?? NinjaClient.DefaultLeague(ninja.LeaguesAsync().GetAwaiter().GetResult())).GetAwaiter().GetResult();
-        using var trade = new TradeClient(() => book, Console.WriteLine) { InPerson = () => settings.TradeInPerson };
+        using var trade = new TradeClient(() => book, Console.WriteLine, new BrowserTrade(Settings.Folder))
+            { InPerson = () => settings.TradeInPerson, Journal = new TradeJournal(Settings.Folder, TimeProvider.System), OverlaySettings = settings };
         async Task<(string Price, string Unit, int Listings)?> Price(Task<TradeAnswer> asking, string what)
         {
             var answer = await asking;
@@ -777,10 +791,10 @@ public static class Program
         string textSize = Environment.GetEnvironmentVariable("POE2PRICER_GAME_TEXTSIZE") is { Length: > 0 } size ? size : GameConfig.StandardTextSize;
         double popup = Environment.GetEnvironmentVariable("POE2PRICER_GAME_POPUP") is { Length: > 0 } scale ? double.Parse(scale, System.Globalization.CultureInfo.InvariantCulture) : GameConfig.StandardPopup;
         using var shot = GameCapture.Stored(frame, popup: popup, language: gameLanguage, textSize: textSize);
-        // A waystone's or tablet's tooltip is priced as the overlay prices it: one question to the
-        // trade site, with the live price on (pictures for the guide).
-        var context = new LookContext(RumourBook.LoadCached(), settings with { LiveTradePrice = true }, Console.WriteLine);
-        using var trade = new TradeClient(() => book, Console.WriteLine) { InPerson = () => settings.TradeInPerson };
+        // A stored frame carries no price hotkey and cannot start a tooltip lookup.
+        var context = new LookContext(RumourBook.LoadCached(), settings, Console.WriteLine);
+        using var trade = new TradeClient(() => book, Console.WriteLine, new BrowserTrade(Settings.Folder))
+            { InPerson = () => settings.TradeInPerson, Journal = new TradeJournal(Settings.Folder, TimeProvider.System), OverlaySettings = settings };
         // POE2PRICER_CHAIN: the rune chain for the picture (pictures for the guide), rune ids
         // in the order chosen, "+" joins the runes of one link, "~" before a link makes it
         // provisional, "|" ends an expedition (all explosives placed) and begins the next

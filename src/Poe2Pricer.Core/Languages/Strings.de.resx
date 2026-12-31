@@ -48,7 +48,7 @@
     <value>Einstellungen</value>
   </data>
   <data name="TabRumours" xml:space="preserve">
-    <value>Gerüchte</value>
+    <value>Expedition</value>
   </data>
   <data name="League" xml:space="preserve">
     <value>Liga</value>
@@ -85,6 +85,24 @@
   </data>
   <data name="DivineIconSize" xml:space="preserve">
     <value>Divine-Symbol</value>
+  </data>
+  <data name="StashAbove" xml:space="preserve">
+    <value>Truhe · separat zählen bei Stückpreis über</value>
+  </data>
+  <data name="TipStashAbove" xml:space="preserve">
+    <value>Der erste Betrag enthält alle bewerteten Stapel, der zweite nur Stapel über dem Stückpreislimit. Beide Beträge in div. Bei einer Teilsumme fehlen Preise oder Mengen.</value>
+  </data>
+  <data name="InvalidStashAbove" xml:space="preserve">
+    <value>Truhengrenzwert ab null in ex eingeben</value>
+  </data>
+  <data name="StashTotal" xml:space="preserve">
+    <value>Gesamt</value>
+  </data>
+  <data name="StashPartial" xml:space="preserve">
+    <value>Teilsumme</value>
+  </data>
+  <data name="StashAmounts" xml:space="preserve">
+    <value>{0}   {1:0.00} div    │    &gt; {2:0.############################} ex/Stück   {3:0.00} div</value>
   </data>
   <data name="HighlightDefer" xml:space="preserve">
     <value>Rahmen im Ritual bei mehr als</value>
@@ -641,7 +659,7 @@ Einzelheiten: {1}</value>
     <value>Profil für {0} gespeichert</value>
   </data>
   <data name="TipTablets" xml:space="preserve">
-    <value>Der Suchtext kommt ins Suchfeld eines Stash-Tabs: er hebt die Tablets dieser Art hervor, die zum Profil passen. Der Preis ist das günstigste Tablet der Art, das das Profil beschreibt, auf der Trade-Seite von pathofexile.com (keine Uniques), abgefragt nur mit „Preis abfragen“. Am Tooltip bestimmt das Profil, wonach gefragt wird; eine Art ohne Profil wird exakt so gefragt, wie das Tablet ist. Die Seite nennt eine Grenze von wenigen Anfragen je zehn Sekunden; das Programm bleibt darunter.</value>
+    <value>Der Suchtext im Stash markiert passende Tablets. „Preis abfragen“ bewertet das Profil. Im Overlay fragt nur die freigegebene Preistaste den Preis des konkreten Tablets ab.</value>
   </data>
   <data name="TooltipExact" xml:space="preserve">
     <value>exakt, ohne Profil</value>
@@ -677,10 +695,10 @@ Einzelheiten: {1}</value>
     <value>Live-Preis erzwingen</value>
   </data>
   <data name="TipExactPriceKey" xml:space="preserve">
-    <value>Am Tooltip eines Waystones oder Tablets: sein Live-Preis exakt so gefragt, wie es ist, jeder Wert und jeder Mod, an den Profilen vorbei. Bis Maus oder Cursor das Item verlassen. Feld anklicken, dann eine Taste oder Tastenkombination drücken.</value>
+    <value>Einmal drücken für den genauen Preis des Wegsteins oder Tablets unter dem Zeiger. Trade im passenden Reiter erlauben. Bewegen des Zeigers löst keine Anfrage aus.</value>
   </data>
   <data name="TradeBusy" xml:space="preserve">
-    <value>Trade-Seite ausgelastet, erneut in {0} s</value>
+    <value>Trade ausgelastet. In {0} s erneut versuchen</value>
   </data>
   <data name="TradeNoRates" xml:space="preserve">
     <value>wartet auf die Kurse von poe.ninja</value>
@@ -719,7 +737,7 @@ Einzelheiten: {1}</value>
     <value>kein Angebot</value>
   </data>
   <data name="WaystonePriceOff" xml:space="preserve">
-    <value>Live-Preis aus</value>
+    <value>Für den Preis {0} drücken</value>
   </data>
   <data name="TabWaystones" xml:space="preserve">
     <value>Waystones</value>
@@ -830,10 +848,10 @@ Einzelheiten: {1}</value>
     <value>ITEM-EIGENSCHAFTEN</value>
   </data>
   <data name="LiveTradePrice" xml:space="preserve">
-    <value>Live-Preis von der Trade-Seite</value>
+    <value>Trade im Overlay</value>
   </data>
   <data name="TipLiveTradePrice" xml:space="preserve">
-    <value>Live-Preis am Tooltip eines Waystones oder Tablets: die Trade-Seite wird nach dem günstigsten gleichen Angebot gefragt, der Preis steht rechts an der Titelleiste. Aus: es wird nichts gefragt und am Tooltip nichts gezeichnet; die Taste „Live-Preis erzwingen“ fragt trotzdem. Auch Expeditionsgemmen werden automatisch bewertet. Ergebnisse werden sechs Stunden gespeichert. ≈ bedeutet eine Schätzung ohne Stufe.</value>
+    <value>Hauptschalter. Trade auch auf den gewünschten Reitern erlauben und speichern. Manuelle Profilpreise und Preischeck bleiben verfügbar.</value>
   </data>
   <data name="NoticeTitle" xml:space="preserve">
     <value>VOR DEM ERSTEN START</value>
@@ -842,7 +860,6 @@ Einzelheiten: {1}</value>
     <value>Exile Lens ist ein Drittprogramm für Path of Exile 2. Bevor du es neben dem Spiel laufen lässt, solltest du wissen, was es tut.
 
 • Es liest das Bild des Spielfensters und zeichnet Preise darüber: von selbst, wenn eines der Fenster aufgeht, oder auf Alt+F, wie du es in den Einstellungen festlegst.
-• Es drückt keine Tasten und klickt nichts.
 • Es öffnet nicht den Prozess des Spiels, liest nicht seinen Speicher und ändert keine seiner Dateien. Die einzige Datei, die es liest, ist die Einstellungsdatei des Spiels, für Textgröße und Sprache.
 • Es verbindet sich nie mit den Spielservern. Seine Anfragen gehen an poe.ninja und poecdn (Preise und Item-Bilder), die Trade-Seite, die Gerüchte-Tabelle der Community (gnejs.app und ein öffentliches Google-Sheet) und GitHub.
 • Grinding Gear Games gibt kein Drittprogramm frei und kann nach eigenem Ermessen gegen jedes Konto vorgehen. Niemand kann versprechen, dass ein Programm geduldet bleibt. Du nutzt es auf eigenes Risiko.
@@ -865,7 +882,7 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>„{0}“ hat Änderungen, die nicht gespeichert sind. Vor dem Beenden speichern?</value>
   </data>
   <data name="TradeUnreachable" xml:space="preserve">
-    <value>Trade-Seite nicht erreichbar ({0}), erneut in {1} s</value>
+    <value>Trade nicht erreichbar ({0}). In {1} s erneut versuchen</value>
   </data>
   <data name="TooltipNotRead" xml:space="preserve">
     <value>Tooltip-Text nicht gelesen (Spielsprache?), kein Preis</value>
@@ -955,7 +972,7 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Rot ab</value>
   </data>
   <data name="CheckerAccount" xml:space="preserve">
-    <value>Konto mit #Nummer</value>
+    <value>Öffentlichen Namen mit #Nummer eingeben oder einen der fünf letzten wählen</value>
   </data>
   <data name="CheckerLoad" xml:space="preserve">
     <value>Fächer suchen</value>
@@ -991,7 +1008,7 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Pause um 1 Sekunde verkürzen</value>
   </data>
   <data name="CheckerHint" xml:space="preserve">
-    <value>Pfeile nutzen oder 1–600 Sekunden eingeben. Nach einem GGG-Limit geht es automatisch weiter. Ange-Preise bleiben 15 Minuten im Cache. Erst werden Artikel ohne Preis geprüft, dann ≈ Schätzungen von poe.ninja. In der Ecke steht die Anbieterzahl. Details beim Überfahren.</value>
+    <value>Pfeile nutzen oder 1–600 Sekunden eingeben. Bei einem GGG-Limit (HTTP 429) gibt es höchstens zwei Wiederholungen pro Prüfung. Ange-Preise bleiben 15 Minuten im Cache. Erst werden Artikel ohne Preis geprüft, dann ≈ Schätzungen von poe.ninja. In der Ecke steht die Anbieterzahl. Details beim Überfahren.</value>
   </data>
   <data name="CheckerNinja" xml:space="preserve">
     <value>poe.ninja ohne individuelle Werte</value>
@@ -1003,13 +1020,46 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
     <value>Suche öffentliche Angebote…</value>
   </data>
   <data name="CheckerEmpty" xml:space="preserve">
-    <value>Keine Angebote gefunden. Liga, Konto und Fachpreis prüfen.</value>
+    <value>Keine passenden öffentlichen Angebote in dieser Liga gefunden.</value>
+  </data>
+  <data name="CheckerSearchComplex" xml:space="preserve">
+    <value>Trade hat die Fächersuche abgelehnt, weil die Anfrage zu komplex ist (400).</value>
+  </data>
+  <data name="CheckerSearchRejected" xml:space="preserve">
+    <value>Trade hat die Fächersuche abgelehnt (400).</value>
+  </data>
+  <data name="CheckerFetchRejected" xml:space="preserve">
+    <value>Trade hat die Anfrage zum Laden der Angebote abgelehnt (400).</value>
+  </data>
+  <data name="CheckerSearchNetwork" xml:space="preserve">
+    <value>Für die Fächersuche konnte keine Verbindung zu Trade hergestellt werden. Verbindung prüfen.</value>
+  </data>
+  <data name="CheckerFetchNetwork" xml:space="preserve">
+    <value>Zum Laden der Angebote konnte keine Verbindung zu Trade hergestellt werden. Verbindung prüfen.</value>
+  </data>
+  <data name="CheckerSearchTimeout" xml:space="preserve">
+    <value>Zeitüberschreitung bei der Fächersuche. Später erneut versuchen.</value>
+  </data>
+  <data name="CheckerFetchTimeout" xml:space="preserve">
+    <value>Zeitüberschreitung beim Laden der Angebote. Später erneut versuchen.</value>
+  </data>
+  <data name="CheckerSearchInvalid" xml:space="preserve">
+    <value>Die Antwort auf die Fächersuche konnte nicht gelesen werden. Später erneut versuchen.</value>
+  </data>
+  <data name="CheckerFetchInvalid" xml:space="preserve">
+    <value>Die Angebotsseite konnte nicht gelesen werden. Später erneut versuchen.</value>
   </data>
   <data name="CheckerReload" xml:space="preserve">
     <value>Liga geändert. Fächer neu laden.</value>
   </data>
   <data name="CheckerPartial" xml:space="preserve">
     <value>Unvollständige Ergebnisse</value>
+  </data>
+  <data name="CheckerExhausted" xml:space="preserve">
+    <value>HTTP 429. Nach zwei Wiederholungen gestoppt. In {0} s erneut versuchen</value>
+  </data>
+  <data name="TradeSuspended" xml:space="preserve">
+    <value>HTTP 429. Automatische Preise pausiert. Profilpreis manuell aktualisieren</value>
   </data>
   <data name="CheckerStopped" xml:space="preserve">
     <value>Angehalten</value>
@@ -1106,5 +1156,52 @@ Was GGG zu Drittprogrammen gesagt hat, mit Quellen, und was das für dieses Prog
   </data>
   <data name="KayInstalling" xml:space="preserve">
     <value>Installiere Kay-Sounds…</value>
+  </data>
+  <data name="CheckerForget" xml:space="preserve"><value>Alle zuletzt verwendeten Konten auf diesem PC löschen</value></data>
+  <data name="CheckerHistoryFailed" xml:space="preserve"><value>Lokaler Kontoverlauf konnte nicht aktualisiert werden</value></data>
+  <data name="MechanicTrade" xml:space="preserve">
+    <value>Trade für das Overlay erlauben</value>
+  </data>
+  <data name="TipMechanicTrade" xml:space="preserve">
+    <value>Trade in den Einstellungen aktivieren und speichern. Nur die Preistaste startet eine Suche. Bewegen des Zeigers löst keine Suche aus.</value>
+  </data>
+  <data name="TipGemTrade" xml:space="preserve">
+    <value>Automatische Preise für sichtbare Expeditionsgemmen erlauben. Trade in den Einstellungen aktivieren und speichern. Preise werden sechs Stunden gespeichert.</value>
+  </data>
+  <data name="BrowserWarning" xml:space="preserve">
+    <value>Für die Fachsuche und aktuelle Preise ist eine Anmeldung bei Trade erforderlich.</value>
+  </data>
+  <data name="BrowserLogin" xml:space="preserve">
+    <value>Bei Trade anmelden</value>
+  </data>
+  <data name="BrowserRequired" xml:space="preserve">
+    <value>Für Trade hier anmelden.</value>
+  </data>
+  <data name="BrowserExit" xml:space="preserve">
+    <value>Abmelden</value>
+  </data>
+  <data name="BrowserUnavailable" xml:space="preserve">
+    <value>Trade-Sitzung nicht verfügbar. WebView2 prüfen und erneut anmelden.</value>
+  </data>
+  <data name="BrowserReady" xml:space="preserve">
+    <value>Trade-Sitzung gespeichert · WebView2</value>
+  </data>
+  <data name="BrowserActivate" xml:space="preserve">
+    <value>Sitzung verwenden</value>
+  </data>
+  <data name="BrowserHelp" xml:space="preserve">
+    <value>Auf der offiziellen Seite anmelden, „Angemeldet bleiben“ wählen und oben bestätigen.</value>
+  </data>
+  <data name="BrowserMissing" xml:space="preserve">
+    <value>Keine Sitzung gefunden. Zuerst anmelden.</value>
+  </data>
+  <data name="TradeLogRequired" xml:space="preserve">
+    <value>Anfrage gestoppt, das Trade-Protokoll konnte nicht geschrieben werden</value>
+  </data>
+  <data name="TradeDisabled" xml:space="preserve">
+    <value>Trade für diese Mechanik aus</value>
+  </data>
+  <data name="TradeUnbound" xml:space="preserve">
+    <value>Preistaste in den Einstellungen festlegen</value>
   </data>
 </root>

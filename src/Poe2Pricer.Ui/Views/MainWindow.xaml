@@ -256,6 +256,16 @@
          the window's info signs and a "✕" at the right that closes it until the next version
          (issue #1). -->
     <views:NoWider x:Name="warnings" DockPanel.Dock="Bottom">
+    <StackPanel>
+    <Border x:Name="tradeAlert" Visibility="{Binding Checker.NeedsLogin, Converter={StaticResource Visible}}"
+            Margin="0,9,0,0" Padding="10,6" BorderThickness="1" BorderBrush="#F47178" Background="#351A24">
+      <DockPanel>
+        <Button x:Name="tradeReconnect" DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Width="Auto" MinWidth="118"
+                Margin="12,0,0,0" Content="{views:Text BrowserLogin}" Command="{Binding Checker.LoginCommand}"/>
+        <TextBlock Text="{views:Text BrowserWarning}" Foreground="#FF9398" FontWeight="SemiBold"
+                   TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Assertive"/>
+      </DockPanel>
+    </Border>
     <ItemsControl ItemsSource="{Binding Warnings}" Focusable="False">
       <ItemsControl.ItemTemplate>
         <DataTemplate>
@@ -279,6 +289,7 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+    </StackPanel>
     </views:NoWider>
 
     <!-- The tabs, and at their height at the right the language of the window: flag and
@@ -307,6 +318,7 @@
                 <ColumnDefinition Width="Auto"/>
               </Grid.ColumnDefinitions>
               <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
@@ -366,6 +378,13 @@
               <StackPanel Grid.Row="4" Grid.Column="1" Style="{StaticResource Row}">
                 <CheckBox x:Name="divineBorder" Content="{views:Text DivineIconBorder}"
                           IsChecked="{Binding DivineIconBorder}" Style="{StaticResource Check}"/>
+              </StackPanel>
+              <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Style="{StaticResource Row}">
+                <TextBlock Text="{views:Text StashAbove}" Style="{StaticResource RowText}"/>
+                <TextBox x:Name="stashAbove" Width="86" Margin="8,0,0,0" Style="{StaticResource Input}"
+                         Text="{Binding StashAbove, UpdateSourceTrigger=PropertyChanged}" views:Field.Invalid="{Binding StashInvalid}"/>
+                <TextBlock Text="ex" Margin="5,0,0,0" Style="{StaticResource RowText}"/>
+                <ContentControl Style="{StaticResource InfoIcon}" ToolTip="{views:Text TipStashAbove}"/>
               </StackPanel>
             </Grid>
           </GroupBox>
@@ -505,6 +524,9 @@
            hint below) and the community sheet (reload, source and date). -->
       <TabItem Header="{views:Text TabRumours}" Style="{StaticResource Tab}">
         <DockPanel x:Name="expedition" Margin="0,10,0,0" LastChildFill="True" DataContext="{Binding Rumours}">
+          <CheckBox x:Name="tradeGems" DockPanel.Dock="Top" Margin="0,0,0,8" Style="{StaticResource Check}"
+                    Content="{views:Text MechanicTrade}" ToolTip="{views:Text TipGemTrade}"
+                    IsChecked="{Binding DataContext.Settings.TradeGems, RelativeSource={RelativeSource AncestorType=TabControl}}"/>
           <DockPanel LastChildFill="True">
             <!-- Same bottom gap as every other box. -->
             <GroupBox DockPanel.Dock="Bottom" Header="{views:Text GroupCommunityData}" Style="{StaticResource Section}" Margin="0,10,0,10">
@@ -643,6 +665,9 @@
       <TabItem Header="{views:Text TabWaystones}" Style="{StaticResource Tab}">
         <ScrollViewer x:Name="waystoneScroll" Margin="-1,0,-1,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
         <StackPanel x:Name="waystones" Margin="1,10,1,0" DataContext="{Binding Waystones}">
+          <CheckBox x:Name="tradeWaystones" Margin="0,0,0,8" Style="{StaticResource Check}"
+                    Content="{views:Text MechanicTrade}" ToolTip="{views:Text TipMechanicTrade}"
+                    IsChecked="{Binding DataContext.Settings.TradeWaystones, RelativeSource={RelativeSource AncestorType=TabControl}}"/>
           <GroupBox Header="{views:Text GroupWaystoneProfile}" Style="{StaticResource Section}">
             <!-- Left the profile and under it the tolerance, right the profile's price over
                  both rows (no empty line under the list; 21.10.2026). The price is asked
@@ -809,6 +834,9 @@
       <TabItem Header="{views:Text TabTablets}" Style="{StaticResource Tab}">
         <ScrollViewer x:Name="tabletScroll" Margin="-1,0,-1,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" FocusVisualStyle="{x:Null}">
         <StackPanel x:Name="tablets" Margin="1,10,1,0" DataContext="{Binding Tablets}">
+          <CheckBox x:Name="tradeTablets" Margin="0,0,0,8" Style="{StaticResource Check}"
+                    Content="{views:Text MechanicTrade}" ToolTip="{views:Text TipMechanicTrade}"
+                    IsChecked="{Binding DataContext.Settings.TradeTablets, RelativeSource={RelativeSource AncestorType=TabControl}}"/>
           <GroupBox Header="{views:Text GroupWaystoneProfile}" Style="{StaticResource Section}">
             <!-- Left the profile and under it the tolerance, right the profile's price over
                  both rows (no empty line under the list; 21.10.2026). The price is asked
@@ -935,7 +963,7 @@
         </StackPanel>
         </ScrollViewer>
       </TabItem>
-      <TabItem Header="{views:Text TabChecker}" Style="{StaticResource Tab}">
+      <TabItem x:Name="checkerTab" Header="{views:Text TabChecker}" Style="{StaticResource Tab}">
         <Grid Margin="1,10,1,6" DataContext="{Binding Checker}">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*"/>
@@ -953,8 +981,13 @@
               <ColumnDefinition Width="90"/>
               <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBox Style="{StaticResource Input}" IsEnabled="{Binding Idle}" ToolTip="{views:Text CheckerAccount}"
-                     Text="{Binding Account, UpdateSourceTrigger=PropertyChanged}" x:Name="checkerAccount"/>
+            <DockPanel IsEnabled="{Binding Idle}">
+              <Button DockPanel.Dock="Right" Command="{Binding ForgetCommand}" ToolTip="{views:Text CheckerForget}"
+                      AutomationProperties.Name="{views:Text CheckerForget}" Content="×" Margin="3,0,0,0"
+                      Style="{StaticResource PlainButton}" Width="25" Padding="0"/>
+              <ComboBox Style="{StaticResource Picker}" x:Name="checkerAccount" ItemsSource="{Binding Recent}"
+                        Text="{Binding Account, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="{views:Text CheckerAccount}"/>
+            </DockPanel>
             <Button Grid.Column="1" Style="{StaticResource PlainButton}" Content="{views:Text CheckerLoad}" Margin="6,0,10,0"
                     Command="{Binding LoadCommand}"/>
             <ComboBox Grid.Column="2" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Selected}"
@@ -1044,6 +1077,14 @@
           </Border>
           <ScrollViewer Grid.Row="1" Grid.Column="1" Margin="12,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
+              <DockPanel Margin="0,0,0,5">
+                <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Content="{views:Text BrowserExit}"
+                        Command="{Binding DisconnectCommand}" Margin="6,0,0,0"/>
+                <Button x:Name="tradeLogin" Style="{StaticResource PlainButton}" Content="{views:Text BrowserLogin}" Width="Auto"
+                        Command="{Binding LoginCommand}" Margin="0"/>
+              </DockPanel>
+              <TextBlock x:Name="tradeSaved" Text="{Binding Session}" Style="{StaticResource Small}" TextWrapping="Wrap"
+                         Visibility="{Binding Connected, Converter={StaticResource Visible}}" Margin="0,0,0,9"/>
               <ListBox ItemsSource="{Binding DataContext.Settings.Units, RelativeSource={RelativeSource AncestorType=TabControl}}"
                        SelectedItem="{Binding Unit}" Background="Transparent" BorderThickness="0" Margin="0,0,0,10">
                 <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ListBox.ItemsPanel>

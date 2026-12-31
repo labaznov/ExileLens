@@ -12,7 +12,14 @@ public sealed record TradePrice(decimal Divine, int Listings, DateTimeOffset At,
 // (Limit), it refused (Refused, 429), poe.ninja's rates are not loaded yet (NoRates).
 // Unreachable: the last question failed (an error status other than 429, the network, an
 // answer that was no JSON) and the site is left alone for a while (TradeClient.Down).
-public enum NotAsked { None, Limit, Refused, NoRates, Unreachable }
+public enum NotAsked { None, Limit, Refused, NoRates, Unreachable, Suspended, Disabled, Journal, Login, Browser }
+
+// Only an active browser profile may dispatch the next Trade request.
+public interface ITradeSession
+{
+    Task Ready(CancellationToken token);
+    void Expire();
+}
 
 // What a question to the trade site came to: a price; none (the site found no listing it
 // could price: Price null, Why None); or not asked, with why and when to try again.
@@ -29,6 +36,11 @@ public sealed record TradeAnswer(TradePrice? Price, NotAsked Why = NotAsked.None
     public string Reason() => Why switch
     {
         NotAsked.NoRates => Texts.Get("TradeNoRates"),
+        NotAsked.Suspended => Texts.Get("TradeSuspended"),
+        NotAsked.Disabled => Texts.Get("TradeDisabled"),
+        NotAsked.Journal => Texts.Get("TradeLogRequired"),
+        NotAsked.Login => Texts.Get("BrowserRequired"),
+        NotAsked.Browser => Texts.Get("BrowserUnavailable"),
         NotAsked.Unreachable => Texts.Get("TradeUnreachable", Detail ?? "?", Math.Max(1, (int)Math.Ceiling(RetryIn.TotalSeconds))),
         _ => Texts.Get("TradeBusy", Math.Max(1, (int)Math.Ceiling(RetryIn.TotalSeconds))),
     };
@@ -36,14 +48,15 @@ public sealed record TradeAnswer(TradePrice? Price, NotAsked Why = NotAsked.None
 
 // The trade site was not asked (TradeAnswer.Asked false), thrown where a price or nothing is
 // all a caller can take (the profile price of the tabs); the message says why.
-public sealed class TradeNotAskedException(string message) : Exception(message);
+public sealed class TradeNotAskedException(string message, NotAsked reason = NotAsked.Disabled) : Exception(message)
+{
+    public NotAsked Reason { get; } = reason;
+}
 
 public interface ITradePrices
 {
-    // profile: the vocabulary of the question, null for the item itself (TradeQuery.ForReading);
-    // tolerance: per cent (Tolerance). A failure of the site or the network comes back as
-    // NotAsked.Unreachable (TradeClient); another source may still throw.
-    Task<TradeAnswer> ForAsync(WaystoneReading reading, WaystoneProfile? profile, int tolerance, string league, CancellationToken token = default);
+    // A single key press asks about the item as read, without a profile.
+    Task<TradeAnswer> ForKeyAsync(WaystoneReading reading, int tolerance, string league, CancellationToken token);
 
-    Task<TradeAnswer> ForAsync(TabletReading reading, TabletProfile? profile, int tolerance, string league, CancellationToken token = default);
+    Task<TradeAnswer> ForKeyAsync(TabletReading reading, int tolerance, string league, CancellationToken token);
 }

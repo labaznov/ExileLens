@@ -615,7 +615,7 @@ public sealed class RemnantGameWindow(Pipeline pipeline, RuneChain chain, GemPri
             var book = await prices;
             var settings = context.Settings;
             // Prices and runes together: the remnant switch of the automatic scan covers both.
-            var page = Kind.Gems?.Read(book, Rows, Whole.Trusted, settings.LiveTradePrice && !context.Observe);
+            var page = Kind.Gems?.Read(book, Rows, Whole.Trusted, settings.Allows(TradeSource.Gem) && !context.Observe);
             var labels = Labels.ForRows(Rows, List, book, Labels.FloorInDivine(settings.FloorValue, settings.FloorUnit, book), Tooltips, Whole.Trusted, frame.Language, settings.PriceUnit, page?.Values);
             var marks = RuneLabels(labels, frame.Language);
             return new Picture(

@@ -17,7 +17,7 @@ public static class CheckerBinding
         checker.Exclusions = () => exchange.Concat(prices()?.Images.Keys ?? []);
         checker.Schedule = schedule;
         Func<TimeSpan, CancellationToken, Task>? wait = schedule is null ? null : checker.LimitAsync;
-        checker.Discover = (league, owner, token) => trade.TabsAsync(league, owner, token, wait);
+        checker.Discover = (league, owner, token) => trade.TabsAsync(league, owner, token, wait, checker.Retries);
         var clock = schedule ?? TimeProvider.System;
         var cache = new CheckerCache(file, clock);
         checker.Preview = (league, owner, item, tolerance) =>
@@ -32,7 +32,7 @@ public static class CheckerBinding
             // Another slot in this same pass may have just completed the very same query.
             if (cache.Find(book, owner, item, tolerance) is { } hit)
                 return hit;
-            var quote = await trade.QuoteAsync(book, owner, item, tolerance, token, wait).ConfigureAwait(false);
+            var quote = await trade.QuoteAsync(book, owner, item, tolerance, token, wait, checker.Retries).ConfigureAwait(false);
             token.ThrowIfCancellationRequested();
             cache.Save(league, owner, item, tolerance, quote);
             return quote;

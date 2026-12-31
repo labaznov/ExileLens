@@ -5,7 +5,7 @@
 
 Exile Lens shows prices next to rewards as you play. In Ritual, **red** marks a valuable item you haven't deferred, **green** marks a deferred item, and **dashed red** warns that a deferred reward may disappear. Choose the value threshold in Settings.
 
-**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Для перехода на 2.3.0 один раз скачайте архив вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows.
+**Установка** · Скачайте [ZIP со встроенной .NET](https://github.com/labaznov/ExileLens/releases/latest), закройте прежний оверлей, распакуйте весь архив в новую папку и запустите `ExileLens.exe`. Сборки до 2.1.0 включительно проверяют обновления в старом репозитории. Для перехода на 2.4.0 один раз скачайте архив вручную по ссылке выше. Exile Lens сохраняет настройки Ritual Fix. Программа без подписи издателя Windows. Для Trade нужен Microsoft Edge WebView2 Runtime. На вкладке «Прайсчекер» выберите «Войти в Trade», войдите на официальном сайте и подтвердите «Использовать эту сессию».
 
 <details>
 <summary>Preview the settings · Посмотреть настройки</summary>
@@ -20,9 +20,7 @@ An independent community project based on [saxe78/poe2pricer 1.6.1](https://gith
 The overlay reads the Path of Exile 2 window and displays market prices. Exile Lens improves Ritual
 recognition and rerolls, restores missing idol prices, and adds configurable currency icons, a red
 Divine border, and Ritual outlines based on defer status (above 20 ex by default). English Expedition
-gem rewards use cached trade listings. Live trade prices are on by default for new users.
-Disable them in **Settings → Prices and display** to stop automatic trade lookups for gems,
-waystones and tablets. See [Trust](#trust) for network requests and local data. The gameplay examples below come from the upstream guide.
+gem rewards can use cached trade listings when you enable Trade for Expedition. See [Trust](#trust) for network requests and local data. The gameplay examples below come from the upstream guide.
 
 | Ritual (Favours) | Stash tabs |
 |---|---|
@@ -34,9 +32,27 @@ waystones and tablets. See [Trust](#trust) for network requests and local data. 
 
 | Waystone tooltip | Tablet tooltip |
 |---|---|
-| <img src="data/guide/waystone.png" width="440" alt="Waystone tooltip with its live price from the trade site at the right end of the title bar"> | <img src="data/guide/tablet.png" width="440" alt="Overseer Tablet tooltip with its live price at the right end of the title bar"> |
+| <img src="data/guide/waystone.png" width="440" alt="Waystone tooltip with its exact price at the right end of the title bar"> | <img src="data/guide/tablet.png" width="440" alt="Overseer Tablet tooltip with its exact price at the right end of the title bar"> |
 
-## New in 2.3.0
+## New in 2.4.0
+
+**Stash totals.** Look in the bottom right corner of a supported special tab, including the redesigned Currency tab. The first amount covers all recognised stacks with known prices. The second covers stacks whose price **per item** is strictly above your cutoff (5 ex by default). Change it in **Settings → Prices and display**. Both totals use the local price book and round once to two decimal places in div. A partial total means some stacks could not be counted or priced.
+
+**Trade sign-in.** In **Price check**, choose **Sign in to Trade** and sign in on the official website. After returning to the site, select **Use this session**. All in-app Trade requests use this separate Microsoft Edge WebView2 profile. If the session expires, a red warning gives you a way to sign in again. Restart the interrupted search manually. **Sign out** clears the local browser profile. Prices from poe.ninja and local caches remain available independently.
+
+**Trade in the overlay.** Enable the shared Trade switch in **Settings → Prices and display**. On **Waystones**, **Tablets** or **Expedition** (formerly Rumours), tick **Allow Trade for the overlay** for each feature you want. Click **Save**. All three permissions start off, even if an older settings file enabled live prices. **Refresh price** for a profile and **Price check** work independently of these switches.
+
+Hovering over a waystone or tablet sends no Trade request, including in the stash. With its tooltip open, press the assigned exact-price key (default **Alt+D**) for one estimate of the recognised item. An empty result, HTTP 429, changed values or a new frame never triggers another request. A diagnostic capture sends no Trade request. Only Expedition can automatically look up gems, and only with both the shared switch and its own permission enabled.
+
+**Rate limits.** The client shares the server pause across requests. It waits for Retry-After or 60 seconds when there is no future deadline. Find tabs and Check each allow two retries across the entire command, including pages and comparisons. Only the interrupted step is retried. After three consecutive HTTP 429 replies for one step, automatic gem lookups pause. Once the wait ends, a successful manual request for that same step lets them resume. Use Refresh price or the permitted exact-price key. A cached result does not lift the pause. Restarting the process clears these in-memory limits.
+
+The local request log in `%LOCALAPPDATA%\poe2pricer\trade-requests.log` rotates to `trade-requests.previous.log` at 512 KiB per file. Every Trade attempt requires a successful start record before dispatch. Match results by session and id. A result of -3 marks a cancelled preparation with no dispatch. A lone start means the outcome is unknown. The log shows UTC time, source, step, attempt, duration and HTTP status (-1 for caller cancellation, -2 for timeout or transport failure). For Price check, attempts belong to one search or page. For automatic prices they track refusals of the same step across items. Each completed HTTP exchange includes a local response preview of up to 1024 UTF-8 bytes. Short errors show the service code and explanation. Identifiers and sensitive fields are masked. A delayed or unreadable body can be unavailable. No request bodies are stored.
+
+### Recent searches
+
+Price check remembers the five most recent searches in `checker-accounts.json` beside your settings. Select a name from the list or enter a new one. The × button clears the history. Only **Find tabs** starts a tab search.
+
+### Kay sounds
 
 Open **Kay** to install all 81 sounds offline, then follow Endgame or Strict on the official PoE 2 website. Both subscriptions use the same sounds. You can keep your existing local filters. To use the subscription, select it in the game and reload it.
 
@@ -44,13 +60,13 @@ If you have 2.1.0 or earlier, download this release manually once to switch to t
 
 ### Price check
 
-1. List items in a public trade tab and allow time for indexing. Enter your **public account name** including its discriminator. Choose **Find tabs**, select a tab by name and set its size to **12×12** or **24×24**.
-2. Select **Check prices**. The grid uses the coordinates returned by Trade 2. Unlisted or missing results leave empty cells. Currency Exchange items are skipped. The tool never moves items or sets asking prices.
+1. Sign in to Trade as described above. List items in a public trade tab and allow time for indexing. Enter your **public account name** including its discriminator. Choose **Find tabs**, select a tab by name and set its size to **12×12** or **24×24**.
+2. Select **Check prices**. The grid uses the coordinates returned by Trade 2. Unlisted or missing results leave empty cells. Currency Exchange items are skipped. Price check never moves items or sets asking prices.
 3. Switch between Exalted, Chaos and Divine Orbs without repeating the search. Border thresholds and the default 10% roll tolerance are adjustable. Hover an estimate to see the comparison.
 
 Exile Lens starts with cached estimates from the last **15 minutes** and approximate poe.ninja values where available. It then compares instant buyouts at Ange, favouring items without a price. The estimate is the median of the five cheapest comparable offers from distinct sellers, excluding your account. Fewer sellers or broader matches get an ≈ mark. These estimates reflect asking prices. Actual sales may differ.
 
-The first comparison starts immediately. The default pause between comparisons is 30 seconds. Use the arrows to adjust it by one second, or type 1–600 seconds and press Enter. Changes count time already spent waiting. Click **Save** to keep the interval for future sessions. Cached results and identical items need no extra pause. A GGG rate limit takes priority and the check resumes automatically when it expires. You can minimize to the tray or stop the check.
+The first comparison starts immediately. The default pause between comparisons is 30 seconds. Use the arrows to adjust it by one second, or type 1–600 seconds and press Enter. Changes count time already spent waiting. Click **Save** to keep the interval for future sessions. Cached results and identical items need no extra pause. A GGG rate limit takes priority. The check resumes after the wait if a retry remains. A third HTTP 429 in the same command stops the check and keeps completed estimates. You can minimize to the tray or stop the check.
 
 ### Kay
 
@@ -73,8 +89,9 @@ The first comparison starts immediately. The default pause between comparisons i
   Orbs must exceed that threshold. Confirm ambiguous rewards before rerolling.
 - **Expedition remnant list** (Runeshape Combinations): a price at every reward row, with the
   stack ("3x Exalted Orb" is priced as three), and an arrow to the best reward when it is
-  scrolled out of view. With live prices on, English Skill and Support rows use the trade
-  site. A stated gem level must match exactly. Without a level, ≈ marks an estimate by name.
+  scrolled out of view. With the shared Trade switch and the Expedition permission enabled,
+  English Skill and Support rows use the trade site. A stated gem level must match exactly.
+  Without a level, ≈ marks an estimate by name.
   Searches are for uncorrupted gems of zero quality. New prices arrive one by one. Each
   result is cached locally for six hours per league, seller mode, gem and level.
 - **Rune chain** of the remnants: the rune a row passes on to the later packs of the explosive
@@ -97,13 +114,11 @@ The first comparison starts immediately. The default pause between comparisons i
   under the table, new ones are marked, and an **expedition tier** sums the island up. Opening
   the panel again without moving anything shows the same three and counts as no roll; with
   three on the panel the card reminds you to move an item for more.
-- **Live price at the tooltip** of a waystone or tablet under the mouse or cursor, switched on
-  in Settings → Prices and display: the price on the trade site, asked in the words of the closest
-  profile with the item's own values (or exactly as the item is, without a profile), at the
-  right end of the tooltip's title bar. Counted are Instant Buyout listings (with "incl.
-  premium stash (online)" in Settings → Prices and display also sellers who are online); with four or more
-  listings the second cheapest, so that one price fixer does not count. `Alt+D` asks for the
-  item exactly as it is.
+- **Exact price at the tooltip** of a waystone or tablet. With the shared switch and the
+  matching tab permission enabled, press the exact-price key (default `Alt+D`). The price
+  appears at the right of the title bar. The query uses the item's own values and mods.
+  Instant Buyout listings count by default. With "incl. premium stash (online)" enabled,
+  offers from online sellers also count. With four or more listings the second cheapest counts.
 
 ### In the program window
 
@@ -119,8 +134,8 @@ The first comparison starts immediately. The default pause between comparisons i
 
 ### How it runs
 
-- **Automatic**: with the automatic scan on, prices appear by themselves when one of these
-  windows opens and go when it closes. Or by key: `Alt+F` shows and hides them.
+- **Automatic scan** detects supported windows and shows their labels. `Alt+F` shows or hides
+  the overlay. A waystone or tablet needs a separate exact-price keypress.
 - **Prices from poe.ninja**, refreshed every few minutes, in Exalted (or Chaos) and from one
   Divine on in Divine. Colours and marks: see "Numbers and marks" below.
 - **Keyboard and controller UI** of the game, **English and German** game client (waystones
@@ -163,10 +178,10 @@ under 0.2 div, yellow under 1 div, orange from 1 div; the best item of a window 
    The smaller `-framework-dependent.zip` requires the [x64 .NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 2. Before opening the ZIP, compare its hash with the release's `SHA256SUMS.txt` and the public
    build log. With [GitHub CLI](https://cli.github.com/) you can also verify the GitHub build
-   attestation. For version 2.3.0, set the path to your download in PowerShell.
+   attestation. For version 2.4.0, set the path to your download in PowerShell.
 
    ```powershell
-   $zip = ".\ExileLens-2.3.0-win-x64.zip"
+   $zip = ".\ExileLens-2.4.0-win-x64.zip"
    Get-FileHash -Algorithm SHA256 $zip
    gh attestation verify $zip --repo labaznov/ExileLens --signer-workflow labaznov/ExileLens/.github/workflows/release.yml
    ```
@@ -204,26 +219,23 @@ investigate alerts before running the program. Automated checks cannot guarantee
 ## Use
 
 - `Alt+F` shows or hides the prices for the window that is open in the game.
-- With the automatic scan on (settings window), prices appear by themselves as soon as one of
-  the windows opens.
+- The automatic scan shows prices from poe.ninja when a supported window opens.
 - `Ctrl+Alt+F` saves a diagnosis to `%LOCALAPPDATA%\poe2pricer\diagnostics`: a screenshot and
   what the program made of it. Useful when reporting a wrong price; the screenshot shows your
   game as it was at that moment.
-- `Alt+D` ("Force live price") at a waystone's or tablet's tooltip asks its price exactly as the
-  item is, every value and every mod, past the profiles; also while the live price is switched
-  off.
+- The exact-price key (default `Alt+D`) asks for the current waystone or tablet once.
+  It requires both the shared Trade switch and the relevant tab permission.
 - The settings window has seven tabs. **Settings** (league, keys, automatic scan and its
   windows, price floor, the unit prices are written in — Exalted or Chaos, Divine from one
-  Divine on — the live price at waystone and tablet tooltips and which trade listings count,
-  start with Windows, language), **Rumours** (the community table of
+  Divine on — the shared Trade switch and which listings count,
+  start with Windows, language), **Expedition** (the community table of
   island rumours, your own ratings and notes, and the weight of each tier for the expedition
   tier), **Runes** (the runes of the remnant list and the class you give each, which colours
   the dot at the rune a row passes on), **Waystones** (profiles for the stash search and the trade site, and the
-  tolerance of the live price), **Tablets** (the same per kind of tablet), **Price check** (one public tab) and **Kay** (sounds and filter subscriptions).
-- Waystones and tablets: put the mouse or the cursor on one; with the live price switched on
-  in the settings, its price stands at the title bar after a moment (the marks are explained
-  under Features). The search text of the tab goes into the search box of the stash tab and
-  highlights the items that match the profile.
+  tolerance), **Tablets** (the same per kind of tablet), **Price check** (one public tab),
+  **Kay** (sounds and filter subscriptions).
+- The profile's search text highlights matching items in the game's stash search. Use
+  **Refresh price** to check the profile. The exact-price key uses the item under the cursor.
 - In Settings you can enlarge the Exalted and Chaos icons together and the Divine icon
   separately. New profiles use 140% for Exalted and Chaos, and 175% for Divine with a red
   border. At 175% the icon covers a quarter of a regular slot. Small slots and list rows
@@ -237,6 +249,7 @@ All three keys can be changed in the settings window.
 
 - Windows 10 version 2004 (build 19041) or later, 64-bit. Reading the game from its own window
   (prices in recordings) needs Windows 11; Windows 10 reads the screen.
+- [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) for Trade in either ZIP.
 - The Windows text recognition for English (United States); see above.
 - Path of Exile 2 in **English or German**. In other game languages only the Ritual window and
   the stash tabs are read (they work on pictures, not on text).
@@ -260,7 +273,7 @@ All three keys can be changed in the settings window.
 - In the Standard league poe.ninja lists no prices for most uniques; they show "?".
 - Recognition relies on the game's current art and layout. A game update that changes a window
   may break it until the templates are updated. Each release names the game version it was
-  tested with (CHANGELOG). This local build was verified with Path of Exile 2 **1.0.1**. Waystone and
+  tested with (CHANGELOG). The last verified game patch was Path of Exile 2 **1.0.1**. Waystone and
   tablet prices appear only while the inventory panel is on screen (inventory, stash, vendor,
   map device); loot on the ground is not priced. When the game
   runs another patch number (a hotfix letter does not count), the status line says so
@@ -275,9 +288,10 @@ All three keys can be changed in the settings window.
 ## Troubleshooting
 
 **No prices appear.** The window must be one of those above, the game in English or German
-(the Ritual window and the stash tabs work in any language). Waystone and tablet tooltips need
-the live price switched on in Settings → Prices and display, and the "Stash" switch of the automatic scan
-(or `Alt+F`). Press `Alt+F` once; with the automatic scan off, that is the only way. The log in
+(the Ritual window and the stash tabs work in any language). For a waystone or tablet, enable
+the shared Trade switch and the matching tab's **Allow Trade for the overlay** checkbox, then click
+**Save**. Use the "Stash" scan or `Alt+F` to show the overlay. Press the exact-price key
+(default `Alt+D`) with the tooltip open. The log in
 `%LOCALAPPDATA%\poe2pricer\log.txt` says what the program saw ("hidden: …" lines name the
 reason).
 
@@ -327,12 +341,12 @@ here. Network requests are implemented in the market clients, Rumours.cs, KayRel
 
 - It reads the game window (its client area, handed over by the desktop compositor through
   Windows.Graphics.Capture, which sends the game nothing; or, with "Capture the game window
-  only" off or on Windows 10, the same area of the screen by GDI) and draws over it. It presses no keys, clicks nothing and touches no other process. It reads two game files: the
+  only" off or on Windows 10, the same area of the screen by GDI) and draws over it. It reads two game files: the
   game's own settings file, for the popup size, the text size and the client's language, and
   the game's `logs\Client.txt`, only for the lines that name the area you enter, so that the
   rune chain can start anew with each map, and the one that names the game's version; nothing else of that file is read, kept or sent.
 - The overlay uses HTTPS for poe.ninja prices, web.poecdn.com artwork, poe.gnejs.app and Google Docs rumour ratings, GitHub releases and Trade 2 listings. The app can follow redirects to the providers' download hosts.
-- **Find tabs** sends the public account name you enter and the selected league to www.pathofexile.com. **Check prices** sends search filters for comparable items. These checks use public listings without a login or session cookie. The local checker cache stores estimates under hashed keys. The live trade setting for gem, tablet and waystone lookups is separate.
+- **Find tabs** sends the public account name you enter and the selected league to www.pathofexile.com. **Check prices** sends search filters for comparable items. These requests use the session in the dedicated WebView2 profile. Keep the profile and request logs private. The local checker cache stores estimates under hashed keys. The shared Trade switch and the three overlay permissions apply only to in-game lookups.
 - **Kay** writes MP3 files in the Kay folder, optional backup copies and a `.exile-lens-kay.json` receipt beside the game configuration file. For example, `Kay\Shiny.mp3`. It leaves local filters, OnlineFilters and the game configuration alone. A manual update reads GitHub release metadata and verifies the size and SHA-256 digest of `Kay-Sounds.zip`.
 
 - It reads two inputs beside the picture, both only to tell a choice from a cancel in the
@@ -365,38 +379,9 @@ here. Network requests are implemented in the market clients, Rumours.cs, KayRel
 
 ## Third-party tools and GGG
 
-Exile Lens is a third-party tool, and Grinding Gear Games approves none. What they have said
-about such tools, in their words:
+Exile Lens is an independent community tool. It reads the screen and displays prices without sending input to the game. Automatic scanning takes repeated captures while active. You can turn it off in Settings and trigger a scan manually. In-app Trade uses the website through a separate signed-in browser profile. The website can refuse or limit requests.
 
-- The policy, relayed by Bex_GGG in 2020: "You may not run programs that interact with the
-  Path of Exile game client. It's okay to run things that are entirely external to the game."
-  ([source](https://devtrackers.gg/pathofexile/p/cdea4d78-psa-waves-of-players-being-banned-for-use-of-third-party-tool-poe-overlay),
-  a mirror of the Reddit thread)
-- Support, Sian_GGG, November 2024: "we cannot comment on the legality of third-party tools,
-  as we aren't able to thoroughly and accurately check exactly how they work", with the advice
-  to refrain from "any programs that automates or does more than one action with a keystroke
-  or mouse click as well as anything that interacts with the game client to provide an
-  advantage over other players or provide information that isn't normally visible."
-  ([source](https://www.pathofexile.com/forum/view-thread/3584808))
-- The [Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy),
-  clause 7, forbid modifying the client or its data, "automated software or bots" in relation
-  to the services, and connecting to the servers through anything but the game client.
-
-Where Exile Lens stands to that, so you can judge for yourself:
-
-- It sends no input to the game: no key, no click, nothing on a timer. The "one action per
-  key press" rule is about inputs, and this tool makes none, whether a scan runs by itself or
-  on `Alt+F`.
-- It reads the game's picture and never connects to the game servers; what it reads, which
-  sites it asks and within which limits stands under "Trust".
-- It shows prices from outside the game, as every price checker does. That is the
-  "information that isn't normally visible" part, and it applies to all of them alike.
-
-No one can promise that GGG keeps tolerating price overlays; the Terms let them act without
-notice. The one documented action against such a tool, in 2020, concerned a tool that flooded
-the trade site with millions of failed requests, not the reading of the screen. The switches
-for the scans and the hotkeys are in Settings, and the program says all this once, before its
-first start.
+Review the [GGG developer guidelines](https://www.pathofexile.com/developer/docs) and [Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) before using the overlay. Signing in does not imply GGG approval or guarantee account safety.
 
 ## Build from source
 

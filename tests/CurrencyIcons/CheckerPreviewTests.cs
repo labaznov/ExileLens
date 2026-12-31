@@ -22,7 +22,7 @@ internal static class CheckerPreviewTests
                  "lines":[{"name":"Sun","baseType":"Gold Ring","listingCount":87,"primaryValue":1.7,"corrupted":false}]}
                 """)!, "UniqueAccessories");
             var site = new Market();
-            using var trade = new TradeClient(() => book, handler: site);
+            using var trade = new TradeClient(() => book, handler: site) { Journal = new TradeJournal(root.FullName, TimeProvider.System) };
             using var icons = new IconStore(root.FullName, fetch: false);
             var editor = new CheckerSettingsViewModel(new CheckerSettings());
             var vm = new CheckerViewModel(editor) { Account = "Owner#246", Unit = "div" };

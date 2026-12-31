@@ -502,9 +502,11 @@ public sealed class LabelLayer : FrameworkElement
         if (b.Width > 2 * pad)
             text.MaxTextWidth = b.Width - 2 * pad;
         double width = text.Width + 2 * pad;
-        var rect = new Rect(b.X, b.Y, width, b.Height);
+        var rect = new Rect(l.AlignRight ? b.Right - width : b.X, b.Y, width, b.Height);
+        if (l.AlignRight && caption.IndexOf('│') is >= 0 and var split)
+            text.SetForegroundBrush(Brushes.Gold, split + 1, caption.Length - split - 1);
         dc.DrawRoundedRectangle(Card, CaptionPens.GetValueOrDefault(l.Frame ?? "neutral", CaptionPens["neutral"]), rect, 6, 6);
-        dc.DrawText(text, new Point(b.X + pad, b.Y + (b.Height - text.Height) / 2));
+        dc.DrawText(text, new Point(rect.X + pad, b.Y + (b.Height - text.Height) / 2));
     }
 
     private static FormattedText Format(string s, double size, Brush brush) =>

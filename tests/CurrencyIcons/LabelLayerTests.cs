@@ -17,7 +17,7 @@ using ComboBox = System.Windows.Controls.ComboBox;
 internal static class LabelLayerTests
 {
     [STAThread]
-    public static int Main()
+    public static int Main(string[] args)
     {
         int failures = 0;
         void Check(string name, bool pass)
@@ -27,6 +27,28 @@ internal static class LabelLayerTests
                 failures++;
         }
 
+        if (args is ["--webview-local"])
+            return BrowserLoopbackTests.Run();
+        if (args is ["--webview-seed" or "--webview-again", var id] && Guid.TryParseExact(id, "N", out var profileId))
+            return BrowserLoopbackTests.Run(profileId, args[0] == "--webview-seed");
+        if (args is ["--stash-values"])
+        {
+            StashTotalsTests.Run(Check);
+            return failures;
+        }
+        var deadline = args is ["--trade-only"] ? null : TradeBoundaryTests.Timeout(Check);
+        TradeBoundaryTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(12)).GetAwaiter().GetResult();
+        TradeReplyTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(12)).GetAwaiter().GetResult();
+        BrowserTradeTests.Warning(Check);
+        BrowserTradeTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(12)).GetAwaiter().GetResult();
+        CheckerDiscoveryTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        TradeMechanicsTests.Controls(Check);
+        TradeMechanicsTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(10)).GetAwaiter().GetResult();
+        if (args is ["--trade-only"])
+            return failures;
+        StashTotalsTests.Run(Check);
+        CheckerHistoryTests.Run(Check);
+        deadline!.WaitAsync(TimeSpan.FromSeconds(26)).GetAwaiter().GetResult();
         KayTests.Run(Check);
         CheckerSettingsTests.Run(Check);
         CheckerViewTests.Run(Check);
@@ -34,10 +56,12 @@ internal static class LabelLayerTests
         CheckerReferenceTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
         CheckerPreviewTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
         CheckerScheduleTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        TradeGuardTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
         CheckerQuoteTests.Run(Check);
         CheckerGridTests.Run(Check);
         CheckerMatchTests.Run(Check);
         CheckerTradeTests.Run(Check).WaitAsync(TimeSpan.FromSeconds(15)).GetAwaiter().GetResult();
+        TradeJournalTests.Run(Check);
         var price = new Label(new Box(0, 0, 70, 70), "2.5 div", null, "div", Tier.Divine, true);
         foreach (var unit in new[] { "ex", "chaos" })
         {
@@ -196,6 +220,10 @@ internal static class LabelLayerTests
             var model = new MainViewModel(initial, ["Standard"], RumourBook.LoadCached(folder.FullName), store: s => s.Save(file));
             var window = new MainWindow(model, "");
             WindowPicture.Of(window, 0);
+            Check("F9 §1 Seven tabs including Price check and Kay",
+                window.FindName("tabs") is System.Windows.Controls.TabControl { Items.Count: 7 } tabs &&
+                window.FindName("kayTab") != null && window.FindName("checkerTab") != null &&
+                tabs.Items.Cast<System.Windows.Controls.TabItem>().All(tab => !Equals(tab.Header, "Ange")));
             Check("F3 §1 Window and tray identify the portable release", window.Title == "Exile Lens"
                 && AppInfo.NameAndVersion == $"Exile Lens v{AppInfo.Version}" && AppInfo.UserAgent.StartsWith("ExileLens/"));
             Check("F3 §1 Updates cross the previous Ritual version", UpdateCheck.Newer("1.6.1-ritual.22", "v" + AppInfo.Version));

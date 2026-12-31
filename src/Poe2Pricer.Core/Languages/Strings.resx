@@ -45,7 +45,7 @@
     <value>Settings</value>
   </data>
   <data name="TabRumours" xml:space="preserve">
-    <value>Rumours</value>
+    <value>Expedition</value>
   </data>
   <data name="League" xml:space="preserve">
     <value>League</value>
@@ -82,6 +82,24 @@
   </data>
   <data name="DivineIconSize" xml:space="preserve">
     <value>Divine icon</value>
+  </data>
+  <data name="StashAbove" xml:space="preserve">
+    <value>Stash · count separately if unit price exceeds</value>
+  </data>
+  <data name="TipStashAbove" xml:space="preserve">
+    <value>The first amount includes all priced stacks. The second includes only stacks above the per-item cutoff. Both are in div. Partial means some stacks could not be priced or counted.</value>
+  </data>
+  <data name="InvalidStashAbove" xml:space="preserve">
+    <value>Enter a stash threshold of zero or more in ex</value>
+  </data>
+  <data name="StashTotal" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="StashPartial" xml:space="preserve">
+    <value>Partial</value>
+  </data>
+  <data name="StashAmounts" xml:space="preserve">
+    <value>{0}   {1:0.00} div    │    &gt; {2:0.############################} ex each   {3:0.00} div</value>
   </data>
   <data name="HighlightDefer" xml:space="preserve">
     <value>Ritual outline above</value>
@@ -638,7 +656,7 @@ Details: {1}</value>
     <value>Profile for {0} saved</value>
   </data>
   <data name="TipTablets" xml:space="preserve">
-    <value>The search text goes into the search box of a stash tab: it highlights the tablets of this kind that match the profile. The price is the cheapest tablet of the kind the profile describes on the trade site of pathofexile.com (no uniques), asked with "Refresh price" only. At a tooltip the profile names what is asked for; a kind without a profile is asked for exactly as the tablet is. The site states a limit of a few requests per ten seconds; the program keeps under it.</value>
+    <value>Paste the search text into the stash to highlight matching tablets. Refresh price requests a profile price. In the overlay only the enabled exact-price key requests a price, using the tablet’s own values.</value>
   </data>
   <data name="TooltipExact" xml:space="preserve">
     <value>exact, no profile</value>
@@ -674,10 +692,10 @@ Details: {1}</value>
     <value>Force live price</value>
   </data>
   <data name="TipExactPriceKey" xml:space="preserve">
-    <value>At a waystone's or tablet's tooltip: its live price asked exactly as the item is, every value and every mod, past the profiles. Until the mouse or cursor leaves the item. Click the field, then press a key or key combination.</value>
+    <value>Press once for the exact price of a waystone or tablet under the pointer. Requires Trade permission on its tab. Hovering alone sends nothing.</value>
   </data>
   <data name="TradeBusy" xml:space="preserve">
-    <value>trade site busy, again in {0} s</value>
+    <value>Trade busy. Try again in {0} s</value>
   </data>
   <data name="TradeNoRates" xml:space="preserve">
     <value>waiting for poe.ninja's rates</value>
@@ -716,7 +734,7 @@ Details: {1}</value>
     <value>no listing</value>
   </data>
   <data name="WaystonePriceOff" xml:space="preserve">
-    <value>live price off</value>
+    <value>Press {0} for a price</value>
   </data>
   <data name="TabWaystones" xml:space="preserve">
     <value>Waystones</value>
@@ -827,10 +845,10 @@ Details: {1}</value>
     <value>PROPERTIES</value>
   </data>
   <data name="LiveTradePrice" xml:space="preserve">
-    <value>Live price from the trade site</value>
+    <value>Trade for the overlay</value>
   </data>
   <data name="TipLiveTradePrice" xml:space="preserve">
-    <value>Live price at the tooltip of a waystone or tablet: the trade site is asked for the cheapest offer like it, and the price stands at the right end of the title bar. Off: nothing is asked and nothing drawn at the tooltip; the key "Force live price" asks all the same. Expedition gems are priced automatically too. Results are cached for six hours. ≈ means an estimate without a level.</value>
+    <value>Master switch. Also allow Trade on each required tab and save. This does not affect manual Price check or profile prices.</value>
   </data>
   <data name="NoticeTitle" xml:space="preserve">
     <value>BEFORE THE FIRST START</value>
@@ -839,7 +857,6 @@ Details: {1}</value>
     <value>Exile Lens is a third-party tool for Path of Exile 2. Before you run it beside the game, know what it does.
 
 • It reads the picture of the game window and draws prices over it: by itself when one of the windows opens, or on Alt+F, as you set it in Settings.
-• It presses no keys and clicks nothing.
 • It does not open the game's process, read its memory or change its files. The one file it reads is the game's settings file, for text size and language.
 • It never connects to the game servers. Its requests go to poe.ninja and poecdn (prices and item art), the trade site, the community rumour table (gnejs.app and a public Google sheet) and GitHub.
 • Grinding Gear Games approves no third-party tool and may act against any account at its discretion. Nobody can promise that a tool stays tolerated. You run it at your own risk.
@@ -862,7 +879,7 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>"{0}" has changes that are not saved. Save them before the program ends?</value>
   </data>
   <data name="TradeUnreachable" xml:space="preserve">
-    <value>trade site not reachable ({0}), again in {1} s</value>
+    <value>Trade unavailable ({0}). Try again in {1} s</value>
   </data>
   <data name="TooltipNotRead" xml:space="preserve">
     <value>tooltip text not read (game language?), no price</value>
@@ -952,7 +969,7 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Red from</value>
   </data>
   <data name="CheckerAccount" xml:space="preserve">
-    <value>Account including #number</value>
+    <value>Enter a public name with #number or pick one of the last five searches</value>
   </data>
   <data name="CheckerLoad" xml:space="preserve">
     <value>Find tabs</value>
@@ -988,7 +1005,7 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Decrease interval by 1 second</value>
   </data>
   <data name="CheckerHint" xml:space="preserve">
-    <value>Use the arrows or enter 1–600 seconds. GGG limits take priority and the check resumes automatically. Ange prices are cached for 15 minutes. Unpriced items come first, then ≈ estimates from poe.ninja. The corner number counts sellers. Hover for details.</value>
+    <value>Use the arrows or enter 1–600 seconds. After a GGG limit (HTTP 429) the whole check gets up to two retries. Ange prices are cached for 15 minutes. Unpriced items come first, then ≈ estimates from poe.ninja. The corner number counts sellers. Hover for details.</value>
   </data>
   <data name="CheckerNinja" xml:space="preserve">
     <value>poe.ninja without individual rolls</value>
@@ -1000,13 +1017,46 @@ What GGG has said about third-party tools, with the sources, and what that means
     <value>Finding public listings…</value>
   </data>
   <data name="CheckerEmpty" xml:space="preserve">
-    <value>No priced public listings found. Check the league, account and public tab price.</value>
+    <value>No matching public listings in this league.</value>
+  </data>
+  <data name="CheckerSearchComplex" xml:space="preserve">
+    <value>Trade rejected the tab search because the query is too complex (400).</value>
+  </data>
+  <data name="CheckerSearchRejected" xml:space="preserve">
+    <value>Trade rejected the tab search (400).</value>
+  </data>
+  <data name="CheckerFetchRejected" xml:space="preserve">
+    <value>Trade rejected the request to load listings (400).</value>
+  </data>
+  <data name="CheckerSearchNetwork" xml:space="preserve">
+    <value>Could not connect to Trade to find tabs. Check your connection.</value>
+  </data>
+  <data name="CheckerFetchNetwork" xml:space="preserve">
+    <value>Could not connect to Trade to load listings. Check your connection.</value>
+  </data>
+  <data name="CheckerSearchTimeout" xml:space="preserve">
+    <value>The tab search timed out. Try again later.</value>
+  </data>
+  <data name="CheckerFetchTimeout" xml:space="preserve">
+    <value>Loading listings timed out. Try again later.</value>
+  </data>
+  <data name="CheckerSearchInvalid" xml:space="preserve">
+    <value>Could not read the tab search response. Try again later.</value>
+  </data>
+  <data name="CheckerFetchInvalid" xml:space="preserve">
+    <value>Could not read the listing page. Try again later.</value>
   </data>
   <data name="CheckerReload" xml:space="preserve">
     <value>League changed. Find tabs again.</value>
   </data>
   <data name="CheckerPartial" xml:space="preserve">
     <value>Partial results</value>
+  </data>
+  <data name="CheckerExhausted" xml:space="preserve">
+    <value>HTTP 429. Price check stopped after two retries. Try again in {0} s</value>
+  </data>
+  <data name="TradeSuspended" xml:space="preserve">
+    <value>HTTP 429. Automatic prices paused. Refresh a profile price manually</value>
   </data>
   <data name="CheckerStopped" xml:space="preserve">
     <value>Stopped</value>
@@ -1103,5 +1153,52 @@ What GGG has said about third-party tools, with the sources, and what that means
   </data>
   <data name="KayInstalling" xml:space="preserve">
     <value>Installing Kay sounds…</value>
+  </data>
+  <data name="CheckerForget" xml:space="preserve"><value>Clear all recent accounts on this PC</value></data>
+  <data name="CheckerHistoryFailed" xml:space="preserve"><value>Could not update local account history</value></data>
+  <data name="MechanicTrade" xml:space="preserve">
+    <value>Allow Trade for the overlay</value>
+  </data>
+  <data name="TipMechanicTrade" xml:space="preserve">
+    <value>Save to allow the exact-price hotkey on this tab. The master Trade switch in Settings must be on. Hovering sends nothing.</value>
+  </data>
+  <data name="TipGemTrade" xml:space="preserve">
+    <value>Save to allow automatic searches for visible Expedition gems. Requires Trade in Settings. Results are cached for six hours.</value>
+  </data>
+  <data name="BrowserWarning" xml:space="preserve">
+    <value>Sign in to Trade to find tabs and check live prices.</value>
+  </data>
+  <data name="BrowserLogin" xml:space="preserve">
+    <value>Sign in to Trade</value>
+  </data>
+  <data name="BrowserRequired" xml:space="preserve">
+    <value>Sign in here to use Trade.</value>
+  </data>
+  <data name="BrowserExit" xml:space="preserve">
+    <value>Sign out</value>
+  </data>
+  <data name="BrowserUnavailable" xml:space="preserve">
+    <value>Could not open the Trade session. Check WebView2 and sign in again.</value>
+  </data>
+  <data name="BrowserReady" xml:space="preserve">
+    <value>Saved Trade session · WebView2</value>
+  </data>
+  <data name="BrowserActivate" xml:space="preserve">
+    <value>Use this session</value>
+  </data>
+  <data name="BrowserHelp" xml:space="preserve">
+    <value>Sign in on the official site. To stay signed in, choose Remember me, then confirm above.</value>
+  </data>
+  <data name="BrowserMissing" xml:space="preserve">
+    <value>No session found. Finish signing in first.</value>
+  </data>
+  <data name="TradeLogRequired" xml:space="preserve">
+    <value>Request blocked because the Trade log could not be written</value>
+  </data>
+  <data name="TradeDisabled" xml:space="preserve">
+    <value>Trade disabled for this mechanic</value>
+  </data>
+  <data name="TradeUnbound" xml:space="preserve">
+    <value>Assign the exact-price key in Settings</value>
   </data>
 </root>

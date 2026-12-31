@@ -18,8 +18,9 @@ var list = new RemnantWindow(UiMode.KeyboardMouse, new Box(0, 0, 700, 900), 800,
 RemnantRow[] rows = [new(1, "Skill Level 20: Voltaic Barrier", 100), new(1, "Support: Runic Infusion", 170), new(1, "Skill: Voltaic Barrier", 240)];
 var clock = new TestClock();
 var site = new TradeSite();
-using var trade = new TradeClient(() => book, handler: site, clock: clock);
 var directory = Directory.CreateTempSubdirectory("gem-prices-");
+using var trade = new TradeClient(() => book, handler: site, clock: clock)
+    { Journal = new TradeJournal(Path.Combine(directory.FullName, "first"), clock) };
 var cache = Path.Combine(directory.FullName, "quotes.json");
 var names = new[] { "Rain of Blades", "Wardbound Minions", "Voltaic Barrier", "Hollow Shell", "Explosive Transmutation", "Animus Splinters" };
 Check("E1 §1 All six explicit levels are parsed", names.All(n => GemReward.Read("Skill Level 20: " + n) == new GemReward(n, 20)));
@@ -87,11 +88,34 @@ try
     clock.Advance(TimeSpan.FromMinutes(12));
     var pause = reopened.Read(book, blocked, null, true);
     Check("E1 §4 Retry-After wins over the error pause", Labels.ForRows(blocked, list, book, 0, gems: pause.Values).Single().Mark == "⏳" && site.Searches.Count == count);
+    await VerifyQueue();
 }
 finally
 {
     directory.Delete(true);
 }
+async Task VerifyQueue()
+{
+    var time = new TestClock();
+    var server = new TradeSite { Status = 429 };
+    using var client = new TradeClient(() => book, handler: server, clock: time)
+        { Journal = new TradeJournal(directory.FullName, time) };
+    using var queued = new GemPrices(client, Path.Combine(directory.FullName, "queue.json"), clock: time, spacing: TimeSpan.Zero);
+    for (int i = 0; i < 7; i++)
+    {
+        queued.Read(book, rows, null, true);
+        if (i == 0)
+            server.Ready.SetResult();
+        await queued.Completion.WaitAsync(TimeSpan.FromSeconds(6));
+        time.Advance(TimeSpan.FromMinutes(21));
+    }
+    Check("P8 §4 Seven refreshes of three queued gems stop at three searches", server.Searches.Count == 3);
+    var path = Path.Combine(directory.FullName, "trade-requests.log");
+    string[] lines = File.Exists(path) ? File.ReadAllLines(path) : [];
+    Check("P8 §1 A queued gem logs only dispatched attempts", lines.Length == 6 &&
+        Enumerable.Range(1, 3).All(i => lines.Count(s => s.Contains($"source=Gem step=Search attempt={i}")) == 2));
+}
+
 if (args.Length == 2)
 {
     using var reader = new RemnantReader("data/ui", new TitleReader());
@@ -108,13 +132,14 @@ if (args.Length == 2)
     using var pipeline = new Pipeline("data/catalog", "data/ui", new IconStore("tests/Expedition", fetch: false));
     using var anchor = Anchor.Load("data/ui", Tuning.Remnants.AnchorFile);
     using var http = new TradeSite();
-    using var client = new TradeClient(() => book, handler: http);
     var folder = Directory.CreateTempSubdirectory("gem-page-");
+    using var client = new TradeClient(() => book, handler: http) { Journal = new TradeJournal(folder.FullName, TimeProvider.System) };
     try
     {
         using var auto = new GemPrices(client, Path.Combine(folder.FullName, "page.json"), spacing: TimeSpan.Zero);
         var remnant = GameWindows.Standard(pipeline, client, gems: auto).All.OfType<RemnantGameWindow>().Single();
-        var context = new LookContext(RumourBook.LoadCached("tests/Expedition"), new Settings { LiveTradePrice = true }, _ => { });
+        var options = System.Text.Json.JsonSerializer.Deserialize<Settings>("""{"liveTradePrice":true,"tradeGems":true}""", JsonFiles.Options)!;
+        var context = new LookContext(RumourBook.LoadCached("tests/Expedition"), options, _ => { });
         for (int i = 0; i < args.Length; i++)
         {
             using var crop = Cv2.ImRead(args[i]);
@@ -132,6 +157,9 @@ if (args.Length == 2)
             var ready = Task.FromResult(book);
             var diagnostic = await open.LabelAsync(frame, ready, context with { Observe = true });
             Check($"E1 §2 Page {i} diagnostics never queue a search", !diagnostic.Labels.Any(l => l.Mark == "…"));
+            var blocked = await open.LabelAsync(frame, ready, context with { Settings = new Settings { LiveTradePrice = true } });
+            Check($"P8 §7 Page {i} legacy settings cannot queue Expedition prices",
+                !blocked.Labels.Any(l => l.Mark == "…") && auto.Completion.IsCompleted);
             var initial = await open.LabelAsync(frame, ready, context);
             Console.WriteLine($"Page {i} match {fit.percent} " + string.Join(" | ", (await pipeline.Remnants.ReadAsync(frame.Image, pipeline.Remnants.Locate(frame.Image)!)).Select(r => r.Text)));
             if (i == 0)

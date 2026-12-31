@@ -20,6 +20,7 @@ public sealed partial class NumberGlyphs : IDisposable
     private readonly (string Char, Mat Picture)[] templates;
     private readonly Dictionary<double, (string Char, Mat Picture)[]> scaled = [];
     private readonly Lock scaling = new();
+    private readonly StashNumbers stash;
 
     // The files in data/ui/glyphs and the character each stands for.
     public static readonly IReadOnlyDictionary<string, string> Names = new Dictionary<string, string>
@@ -34,6 +35,7 @@ public sealed partial class NumberGlyphs : IDisposable
         foreach (var (name, picture) in templates)
             if (picture.Empty())
                 throw new FileNotFoundException($"glyph picture missing: {name}", Path.Combine(uiDirectory, "glyphs"));
+        stash = new StashNumbers(templates);
     }
 
     // Where a line's number lies, from the words the OCR read of it (picture pixels).
@@ -207,6 +209,8 @@ public sealed partial class NumberGlyphs : IDisposable
         }
         return count <= 20 ? count : null;
     }
+
+    internal int? Stash(Mat frame, Box cell) => stash.Read(frame, cell);
 
     private int? Digit(Mat seen)
     {

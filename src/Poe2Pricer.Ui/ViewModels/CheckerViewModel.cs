@@ -1,3 +1,4 @@
+using System.IO;
 using System.Collections.ObjectModel;
 using System.Text.Json.Nodes;
 using System.Windows.Media;
@@ -68,6 +69,7 @@ public sealed class CheckerViewModel : ObservableObject
     private CancellationTokenSource? active;
     private string? running;
     public TimeProvider? Schedule { get; set; }
+    public TradeRetries Retries { get; private set; } = new();
     public Func<Task>? Prepare { get; set; }
     public Func<string?> League { get; set; } = () => null;
     public Func<IEnumerable<string>> Exclusions { get; set; } = () => [];
@@ -76,6 +78,86 @@ public sealed class CheckerViewModel : ObservableObject
     public Func<string, string, JsonObject, decimal, CancellationToken, Task<CheckerQuote>>? Evaluate { get; set; }
     public Func<string, CancellationToken, Task<ImageSource?>>? Art { get; set; }
     public IAsyncRelayCommand LoadCommand { get; }
+    public IAsyncRelayCommand LoginCommand { get; }
+    public IAsyncRelayCommand DisconnectCommand { get; }
+    private long revision;
+    private bool inspecting;
+    public Func<CancellationToken, Task>? Verify { get; set; }
+    public Func<Task<bool>>? Connect
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+                SessionChanged();
+        }
+    }
+    public Func<Task>? Disconnect { get; set; }
+    public bool Connected
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                SessionChanged();
+                OnPropertyChanged(nameof(Session));
+            }
+        }
+    }
+    public string Session => Texts.Get(Connected ? "BrowserReady" : "BrowserRequired");
+    public bool NeedsLogin => Connect != null && !Connected;
+
+    private void SessionChanged()
+    {
+        revision++;
+        OnPropertyChanged(nameof(NeedsLogin));
+        DisconnectCommand.NotifyCanExecuteChanged();
+        LoadCommand.NotifyCanExecuteChanged();
+        CheckCommand.NotifyCanExecuteChanged();
+    }
+
+    public void Expire()
+    {
+        Connected = false;
+        if (running != null)
+            active?.Cancel();
+        Status = Texts.Get("BrowserRequired");
+    }
+
+    // A user returning to Price check can discover local expiry without sending a probe.
+    public async Task InspectAsync()
+    {
+        if (!Idle || inspecting || !Connected || Verify is null)
+            return;
+        long start = revision;
+        inspecting = true;
+        LoadCommand.NotifyCanExecuteChanged();
+        CheckCommand.NotifyCanExecuteChanged();
+        using var timeout = new CancellationTokenSource(Tuning.Control.RequestTimeout);
+        try
+        {
+            await Verify(timeout.Token).WaitAsync(timeout.Token);
+            if (start == revision && Status == Texts.Get("BrowserUnavailable"))
+                Status = "";
+        }
+        catch (TradeNotAskedException e) when (e.Reason == NotAsked.Login)
+        {
+            if (start == revision)
+                Expire();
+        }
+        catch (Exception e) when (TradeClient.IsFault(e) || e is TimeoutException or OperationCanceledException)
+        {
+            if (start == revision)
+                Status = Texts.Get("BrowserUnavailable");
+        }
+        finally
+        {
+            inspecting = false;
+            LoadCommand.NotifyCanExecuteChanged();
+            CheckCommand.NotifyCanExecuteChanged();
+        }
+    }
     public IAsyncRelayCommand CheckCommand { get; }
     public IRelayCommand StopCommand { get; }
     public IReadOnlyList<int> Sizes { get; } = [12, 24];
@@ -91,10 +173,62 @@ public sealed class CheckerViewModel : ObservableObject
     public CheckerViewModel(CheckerSettingsViewModel editor)
     {
         this.editor = editor;
-        LoadCommand = new AsyncRelayCommand(() => RunAsync(true), () => Idle && !string.IsNullOrWhiteSpace(Account));
-        CheckCommand = new AsyncRelayCommand(() => RunAsync(false), () => Idle && Selected is not null && Size is 12 or 24);
+        LoginCommand = new AsyncRelayCommand(() => Access(true), () => Idle);
+        DisconnectCommand = new AsyncRelayCommand(() => Access(false), () => Idle);
+        ForgetCommand = new RelayCommand(() => Remember([]), () => Idle && Recent.Count > 0);
+        LoadCommand = new AsyncRelayCommand(() => RunAsync(true), () => Idle && !inspecting && !NeedsLogin && !string.IsNullOrWhiteSpace(Account));
+        CheckCommand = new AsyncRelayCommand(() => RunAsync(false), () => Idle && !inspecting && !NeedsLogin && Selected is not null && Size is 12 or 24);
         StopCommand = new RelayCommand(() => active?.Cancel(), () => !Idle);
         Texts.Changed += Refresh;
+    }
+
+    private string? history;
+    public IReadOnlyList<string> Recent { get; private set => SetProperty(ref field, value); } = [];
+    public IRelayCommand ForgetCommand { get; }
+
+    // Only the desktop application attaches a history file. Editing the field never writes to disk.
+    public void History(string file)
+    {
+        history = file;
+        try
+        {
+            Recent = File.Exists(file) ? Names(JsonFiles.Read<string[]>(file)) : [];
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or InvalidDataException)
+        {
+            Recent = [];
+        }
+        Account = Recent.FirstOrDefault() ?? "";
+        ForgetCommand.NotifyCanExecuteChanged();
+    }
+
+    private static string[] Names(IEnumerable<string> names) => names
+        .Where(name => !string.IsNullOrWhiteSpace(name))
+        .Select(name => name.Trim())
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Take(5).ToArray();
+
+    private void Remember(string[] names)
+    {
+        if (history == null)
+            return;
+        Recent = names;
+        Account = Recent.FirstOrDefault() ?? "";
+        ForgetCommand.NotifyCanExecuteChanged();
+        try
+        {
+            if (Recent.Count == 0)
+                File.Delete(history);
+            else
+            {
+                JsonFiles.Write(history + ".tmp", Recent);
+                File.Move(history + ".tmp", history, true);
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            Status = Texts.Get("CheckerHistoryFailed");
+        }
     }
 
     public string Account
@@ -146,6 +280,7 @@ public sealed class CheckerViewModel : ObservableObject
 
     public void Refresh()
     {
+        OnPropertyChanged(nameof(Session));
         if ((snapshot?.League ?? running) is { } league && League() != league)
         {
             Clear();
@@ -169,19 +304,53 @@ public sealed class CheckerViewModel : ObservableObject
 
     private void Busy(CancellationTokenSource? source)
     {
+        revision++;
         active = source;
         OnPropertyChanged(nameof(Idle));
+        LoginCommand.NotifyCanExecuteChanged();
+        DisconnectCommand.NotifyCanExecuteChanged();
+        ForgetCommand.NotifyCanExecuteChanged();
         LoadCommand.NotifyCanExecuteChanged();
         CheckCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
     }
 
+    private async Task Access(bool login)
+    {
+        if (!Idle || Connect is null || Disconnect is null)
+            return;
+        using var source = new CancellationTokenSource();
+        Clear();
+        Busy(source);
+        try
+        {
+            if (login)
+                Connected = await Connect();
+            else
+            {
+                await Disconnect();
+                Connected = false;
+            }
+            Status = "";
+        }
+        catch (Exception)
+        {
+            Connected = false;
+            Status = Texts.Get("BrowserUnavailable");
+        }
+        finally { Busy(null); }
+    }
+
     private async Task RunAsync(bool discover)
     {
-        if (!Idle)
+        if (!Idle || NeedsLogin || inspecting)
             return;
         if (discover)
+        {
             Clear();
+            if (!string.IsNullOrWhiteSpace(Account))
+                Remember(Names([Account, .. Recent]));
+        }
         if (League() is not { Length: > 0 } league || Discover is null || Evaluate is null)
         {
             Status = Texts.Get("TradeNoRates");
@@ -194,6 +363,7 @@ public sealed class CheckerViewModel : ObservableObject
             return;
         }
         using var source = new CancellationTokenSource();
+        Retries = new();
         running = league;
         Busy(source);
         try
@@ -214,17 +384,24 @@ public sealed class CheckerViewModel : ObservableObject
                 }
                 snapshot = found;
                 Tabs = found.Tabs.Select(t => new CheckerTab(t.Key, t.Value.Count)).OrderBy(t => t.Name).ToArray();
-                Status = Tabs.Count == 0 ? Texts.Get("CheckerEmpty") : Summary(league);
+                Status = Tabs.Count == 0 && !found.Partial ? Texts.Get("CheckerEmpty") : Summary(league);
             }
             else if (snapshot is not null && Selected is not null && Size is { } size)
                 await CheckAsync(snapshot, Selected.Name, size, source.Token);
         }
-        catch (OperationCanceledException) when (source.IsCancellationRequested)
+        catch (Exception e) when ((source.IsCancellationRequested || League() != league) &&
+            (e is OperationCanceledException || TradeClient.IsFault(e)))
         {
-            Status = Texts.Get(League() == league ? "CheckerStopped" : "CheckerReload");
+            Status = Texts.Get(NeedsLogin ? "BrowserRequired" : League() == league ? "CheckerStopped" : "CheckerReload");
+        }
+        catch (CheckerDiscoveryException e) when (discover)
+        {
+            Status = Texts.Get(e.Key);
         }
         catch (TradeNotAskedException e)
         {
+            if (e.Reason == NotAsked.Login)
+                Connected = false;
             Status = e.Message;
         }
         catch (Exception e) when (TradeClient.IsFault(e) || e is ArgumentException or System.IO.IOException or NotSupportedException)

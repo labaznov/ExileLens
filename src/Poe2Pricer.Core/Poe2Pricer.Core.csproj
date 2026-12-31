@@ -6,6 +6,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="CurrencyIcons" />
     <!-- The WPF SDK drops these two from the implicit usings. -->
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />

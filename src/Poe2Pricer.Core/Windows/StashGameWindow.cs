@@ -57,9 +57,17 @@ public sealed class StashGameWindow(Pipeline pipeline, TooltipGameWindow? toolti
         var area = Pipeline.Stash.LookArea(tab);
         var hints = Pipeline.Occluders.Hints(frame, area);
         var tooltips = Pipeline.Occluders.TooltipsOver(frame, area, popup);
-        if (hints.Length + tooltips.Length == 0)
-            return slots;
-        return slots.Select(s => s.Present && (hints.Any(p => p.Intersects(LabelSpot(s.Bounds))) || tooltips.Any(p => p.Overlaps(LabelSpot(s.Bounds), Tuning.Occluders.HideOverlap))) ? s with { Covered = true } : s).ToArray();
+        for (int i = 0; i < slots.Length; i++)
+        {
+            var slot = slots[i];
+            if (!slot.Present || slot.Covered)
+                continue;
+            var spot = LabelSpot(slot.Bounds);
+            slots[i] = hints.Any(p => p.Intersects(spot)) || tooltips.Any(p => p.Overlaps(spot, Tuning.Occluders.HideOverlap))
+                ? slot with { Covered = true }
+                : slot with { Count = Pipeline.Glyphs.Stash(frame, slot.Bounds) };
+        }
+        return slots;
     }
 
     // Where the label of a slot is drawn: centred on its lower edge, inside the slot.
@@ -216,13 +224,15 @@ public sealed class StashGameWindow(Pipeline pipeline, TooltipGameWindow? toolti
                 ? Texts.Count("StashAllBelowThreshold", present, settings.FloorValue, settings.FloorUnit, Tab.Kind)
                 : Texts.Get("StashStatus", Tab.Kind, Texts.Count("Items", present), Texts.Count("Prices", labels.Count(l => l.Text is not null)), book.League);
             string shown = Slots.Length == 0 && blank.Seen ? $"{Tab.Kind} tab ({Tab.Mode}), bare (changing)" : $"{Tab.Kind} tab ({Tab.Mode}), {present} occupied, {labels.Length} labels";
+            var footer = StashTotals.Footer(named, book, settings.StashAboveExalted, Tab);
             return new Picture(
                 this with { Slots = named, Tooltip = tooltip?.Next as TooltipGameWindow.Open },
                 tooltip is null ? labels : [.. labels, .. tooltip.Labels],
                 null,
                 tooltip?.Status ?? status,
                 tooltip is null ? shown : $"{shown}; {tooltip.Shown}",
-                new { Window = "stash", Tab, Slots = named, Labels = labels, Tooltip = tooltip?.Description }
+                new { Window = "stash", Tab, Slots = named, Labels = labels, Tooltip = tooltip?.Description },
+                footer is null ? null : [footer]
             );
         }
     }

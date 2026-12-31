@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.4.0 · Trade sign-in and stash totals
+
+- Sign in to Trade on the official site in a separate WebView2 window. A red warning lets you reconnect when the session expires.
+- Choose which mechanics may use Trade. Waystones and Tablets use the exact-price hotkey. Expedition gem lookups require explicit permission. All three permissions start off.
+- See two stash totals in div, including a subtotal above a configurable unit price. Currency tabs support the new and classic layouts.
+- Pick from five recent account names in Price check. See a clearer reason when Trade rejects a search. Rate limits pause requests across features and cap retries.
+- Keep a rotating local Trade log with masked response excerpts, limited to two files of 512 KiB each.
+
 ## 2.3.0 · Kay sounds and filter subscriptions
 
 - Install all 81 Kay sounds offline in one click. Both subscriptions share the same Kay Sounds v2.1.3 pack.

@@ -55,11 +55,16 @@ public sealed class SettingsViewModel : ObservableObject
     private bool highlightDefer;
     private string deferAbove;
     private bool deferInvalid;
+    private string stashAbove;
+    private bool stashInvalid;
     private bool startWithWindows;
     private bool extendedDiagnostics;
     private bool tradeInPerson;
     private bool captureGameWindow;
     private bool liveTradePrice;
+    private bool tradeWaystones;
+    private bool tradeTablets;
+    private bool tradeGems;
     private bool checkForUpdates;
     private bool floorInvalid;
     private bool intervalInvalid;
@@ -92,6 +97,7 @@ public sealed class SettingsViewModel : ObservableObject
         divineIconBorder = settings.DivineIconBorder;
         highlightDefer = settings.HighlightDefer;
         deferAbove = Shown(settings.DeferAboveExalted);
+        stashAbove = Shown(settings.StashAboveExalted);
         Checker = new(settings.Checker);
         Switches = AutoSwitch.All.Select(a => new AutoSwitchViewModel(a, a.Get(settings))).ToArray();
         startWithWindows = settings.StartWithWindows;
@@ -99,6 +105,9 @@ public sealed class SettingsViewModel : ObservableObject
         tradeInPerson = settings.TradeInPerson;
         captureGameWindow = settings.CaptureGameWindow;
         liveTradePrice = settings.LiveTradePrice;
+        tradeWaystones = settings.TradeWaystones;
+        tradeTablets = settings.TradeTablets;
+        tradeGems = settings.TradeGems;
         checkForUpdates = settings.CheckForUpdates;
         interval = Shown(settings.AutoIntervalSeconds);
         glance = Shown(settings.GlanceIntervalSeconds);
@@ -165,10 +174,13 @@ public sealed class SettingsViewModel : ObservableObject
             floor = Shown(floorValue);
         if (Number(DeferAbove, out decimal threshold))
             deferAbove = Shown(threshold);
+        if (Number(StashAbove, out decimal cutoff))
+            stashAbove = Shown(cutoff);
         OnPropertyChanged(nameof(Interval));
         OnPropertyChanged(nameof(Glance));
         OnPropertyChanged(nameof(Floor));
         OnPropertyChanged(nameof(DeferAbove));
+        OnPropertyChanged(nameof(StashAbove));
         Checker.Reworded();
     }
 
@@ -292,13 +304,47 @@ public sealed class SettingsViewModel : ObservableObject
         private set => SetProperty(ref deferInvalid, value);
     }
 
+    public string StashAbove
+    {
+        get => stashAbove;
+        set
+        {
+            SetProperty(ref stashAbove, value);
+            StashInvalid = false;
+        }
+    }
+
+    public bool StashInvalid
+    {
+        get => stashInvalid;
+        private set => SetProperty(ref stashInvalid, value);
+    }
+
     public bool StartWithWindows
     {
         get => startWithWindows;
         set => SetProperty(ref startWithWindows, value);
     }
 
-    // The live price at waystone and tablet tooltips (Settings.LiveTradePrice).
+    public bool TradeWaystones
+    {
+        get => tradeWaystones;
+        set => SetProperty(ref tradeWaystones, value);
+    }
+
+    public bool TradeTablets
+    {
+        get => tradeTablets;
+        set => SetProperty(ref tradeTablets, value);
+    }
+
+    public bool TradeGems
+    {
+        get => tradeGems;
+        set => SetProperty(ref tradeGems, value);
+    }
+
+    // Master switch for all three in-game permissions.
     public bool LiveTradePrice
     {
         get => liveTradePrice;
@@ -485,6 +531,12 @@ public sealed class SettingsViewModel : ObservableObject
         GlanceInvalid = !Seconds(Glance, out double check);
         FloorInvalid = !Number(Floor, out decimal floorValue);
         DeferInvalid = !Number(DeferAbove, out decimal threshold) || threshold < 0;
+        StashInvalid = !Number(StashAbove, out decimal cutoff) || cutoff < 0;
+        if (StashInvalid)
+        {
+            report(StatusMessage.Error(Texts.Get("InvalidStashAbove")));
+            return false;
+        }
         if (Checker.Read() is not { } checker)
         {
             report(StatusMessage.Error(Texts.Get("InvalidChecker")));
@@ -519,6 +571,7 @@ public sealed class SettingsViewModel : ObservableObject
         Glance = Shown(checkKept);
         Floor = Shown(floorValue);
         DeferAbove = Shown(threshold);
+        StashAbove = Shown(cutoff);
         var waystones = WaystonesSource?.Invoke();
         var tablets = TabletsSource?.Invoke();
         if (waystones is { Valid: false } || tablets is { Valid: false })
@@ -540,12 +593,16 @@ public sealed class SettingsViewModel : ObservableObject
             DivineIconBorder = DivineIconBorder,
             HighlightDefer = HighlightDefer,
             DeferAboveExalted = threshold,
+            StashAboveExalted = cutoff,
             Checker = checker,
             StartWithWindows = StartWithWindows,
             ExtendedDiagnostics = ExtendedDiagnostics,
             TradeInPerson = TradeInPerson,
             CaptureGameWindow = CaptureGameWindow,
             LiveTradePrice = LiveTradePrice,
+            TradeWaystones = TradeWaystones,
+            TradeTablets = TradeTablets,
+            TradeGems = TradeGems,
             CheckForUpdates = CheckForUpdates,
             AutoIntervalSeconds = everyKept,
             GlanceIntervalSeconds = checkKept,

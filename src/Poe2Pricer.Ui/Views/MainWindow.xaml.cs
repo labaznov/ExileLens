@@ -31,6 +31,13 @@ public partial class MainWindow : Window
         {
             if (e.OriginalSource == tabs && e.AddedItems.Contains(kayTab))
                 await model.Kay.InspectAsync();
+            if (e.OriginalSource == tabs && e.AddedItems.Contains(checkerTab))
+                await model.Checker.InspectAsync();
+        };
+        Activated += async (_, _) =>
+        {
+            if (checkerTab.IsSelected)
+                await model.Checker.InspectAsync();
         };
         // Every size of the file goes to the window (Windows takes the small one for the title
         // of the taskbar entry, a large one for the switcher). The title bar shows the smallest

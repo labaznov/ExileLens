@@ -43,7 +43,7 @@
     <value>Настройки</value>
   </data>
   <data name="TabRumours" xml:space="preserve">
-    <value>Слухи</value>
+    <value>Экспедиция</value>
   </data>
   <data name="GroupDisplay" xml:space="preserve">
     <value>ЦЕНЫ И ОТОБРАЖЕНИЕ</value>
@@ -77,6 +77,24 @@
   </data>
   <data name="DivineIconSize" xml:space="preserve">
     <value>Иконка Divine</value>
+  </data>
+  <data name="StashAbove" xml:space="preserve">
+    <value>Сундук · отдельно считать при цене за штуку выше</value>
+  </data>
+  <data name="TipStashAbove" xml:space="preserve">
+    <value>Первая сумма включает все оценённые стаки, вторая — только стаки дороже порога за штуку. Обе суммы в div. «Частично» означает, что для части предметов неизвестна цена или количество.</value>
+  </data>
+  <data name="InvalidStashAbove" xml:space="preserve">
+    <value>Укажите для сундука порог в ex от нуля и выше</value>
+  </data>
+  <data name="StashTotal" xml:space="preserve">
+    <value>Всего</value>
+  </data>
+  <data name="StashPartial" xml:space="preserve">
+    <value>Частично</value>
+  </data>
+  <data name="StashAmounts" xml:space="preserve">
+    <value>{0}   {1:0.00} div    │    &gt; {2:0.############################} ex/шт.   {3:0.00} div</value>
   </data>
   <data name="HighlightDefer" xml:space="preserve">
     <value>Рамка в Ритуале при цене ></value>
@@ -648,7 +666,7 @@
     <value>Профиль для {0} сохранён</value>
   </data>
   <data name="TipTablets" xml:space="preserve">
-    <value>Вставьте строку поиска в поле поиска вкладки сундука: она подсветит плитки выбранного типа, соответствующие профилю. Цена определяется по самым дешёвым предложениям таких плиток на pathofexile.com (без уникальных) и запрашивается только кнопкой «Узнать цену». Для подсказки используется профиль, а при его отсутствии — точные параметры плитки. Площадка разрешает лишь несколько запросов за десять секунд; программа соблюдает лимит.</value>
+    <value>Вставьте строку поиска в сундук для подсветки плиток по профилю. Кнопка «Узнать цену» оценивает профиль. В оверлее цена запрашивается только по разрешённой горячей клавише и по свойствам самой плитки.</value>
   </data>
   <data name="TooltipExact" xml:space="preserve">
     <value>точные параметры, без профиля</value>
@@ -684,10 +702,10 @@
     <value>Запросить точную цену</value>
   </data>
   <data name="TipExactPriceKey" xml:space="preserve">
-    <value>Когда открыта подсказка путевого камня или плитки: запросить цену по всем значениям и модификаторам предмета, без профилей. Действует, пока мышь или курсор не покинет предмет. Нажмите на поле, затем нажмите клавишу или сочетание клавиш.</value>
+    <value>Однократная оценка путевого камня или плитки под курсором по всем свойствам без профиля. Разрешите Trade на нужной вкладке. Наведение не запрашивает цену.</value>
   </data>
   <data name="TradeBusy" xml:space="preserve">
-    <value>торговая площадка занята, повтор через {0} с</value>
+    <value>Trade занят. Попробуйте через {0} с</value>
   </data>
   <data name="TradeNoRates" xml:space="preserve">
     <value>ожидание курсов с poe.ninja</value>
@@ -714,7 +732,7 @@
     <value>нет предложений</value>
   </data>
   <data name="WaystonePriceOff" xml:space="preserve">
-    <value>цена в подсказке отключена</value>
+    <value>Для оценки нажмите {0}</value>
   </data>
   <data name="TabWaystones" xml:space="preserve">
     <value>Путевые камни</value>
@@ -828,10 +846,10 @@
     <value>СВОЙСТВА</value>
   </data>
   <data name="LiveTradePrice" xml:space="preserve">
-    <value>Цены с торговой площадки</value>
+    <value>Trade для оверлея</value>
   </data>
   <data name="TipLiveTradePrice" xml:space="preserve">
-    <value>Цена в подсказке путевого камня или плитки: программа запрашивает самые дешёвые похожие предложения на торговой площадке и показывает цену справа в заголовке. Если выключено, автоматических запросов и цены в подсказке нет; горячая клавиша «Запросить точную цену» по-прежнему работает. Камни Экспедиции оцениваются автоматически. Оценки хранятся шесть часов. Знак ≈ означает поиск без уровня.</value>
+    <value>Общий переключатель. Разрешите Trade на нужных вкладках и нажмите «Сохранить». Ручная оценка профиля и Price check работают независимо.</value>
   </data>
   <data name="UnsavedTitle" xml:space="preserve">
     <value>НЕСОХРАНЁННЫЕ ИЗМЕНЕНИЯ</value>
@@ -843,7 +861,7 @@
     <value>В профиле «{0}» есть несохранённые изменения. Сохранить их перед выходом?</value>
   </data>
   <data name="TradeUnreachable" xml:space="preserve">
-    <value>торговая площадка недоступна ({0}), повтор через {1} с</value>
+    <value>Trade недоступен ({0}). Попробуйте через {1} с</value>
   </data>
   <data name="TooltipNotRead" xml:space="preserve">
     <value>не удалось прочитать подсказку (проверьте язык игры), цена недоступна</value>
@@ -888,7 +906,6 @@
     <value>Exile Lens — сторонняя программа для Path of Exile 2. Прежде чем запускать её вместе с игрой, ознакомьтесь с тем, как она работает.
 
 • Считывает изображение окна игры и показывает поверх него цены: автоматически при открытии поддерживаемого окна или по Alt+F, в зависимости от настроек.
-• Не нажимает клавиши и не щёлкает мышью.
 • Не открывает процесс игры, не читает его память и не изменяет игровые файлы. Считывается только файл настроек игры, чтобы определить размер текста и язык.
 • Не подключается к игровым серверам. Запросы отправляются на poe.ninja и poecdn (цены и изображения предметов), торговую площадку, к источникам оценок слухов сообщества (gnejs.app и открытая Google Таблица), а также на GitHub.
 • Grinding Gear Games не одобряет никакие сторонние программы и может принять меры против любого аккаунта по своему усмотрению. Никто не может обещать, что использование программы останется допустимым. Вы используете её на свой риск.
@@ -977,7 +994,7 @@
     <value>Красная от</value>
   </data>
   <data name="CheckerAccount" xml:space="preserve">
-    <value>Аккаунт с номером после #</value>
+    <value>Введи публичное имя с #номером или выбери одно из пяти последних</value>
   </data>
   <data name="CheckerLoad" xml:space="preserve">
     <value>Найти вкладки</value>
@@ -1013,7 +1030,7 @@
     <value>Уменьшить интервал на 1 секунду</value>
   </data>
   <data name="CheckerHint" xml:space="preserve">
-    <value>Меняйте паузу стрелками или введите 1–600 секунд. После лимита GGG проверка продолжится сама. Цены Ange хранятся 15 минут. Сначала проверяются вещи без цены, затем оценки ≈ с poe.ninja. В углу указано число продавцов. Подробности при наведении.</value>
+    <value>Меняйте паузу стрелками или введите 1–600 секунд. При лимите GGG (HTTP 429) на всю проверку даётся до двух повторов. Цены Ange хранятся 15 минут. Сначала проверяются вещи без цены, затем оценки ≈ с poe.ninja. В углу указано число продавцов. Подробности при наведении.</value>
   </data>
   <data name="CheckerNinja" xml:space="preserve">
     <value>poe.ninja без учёта роллов</value>
@@ -1025,13 +1042,46 @@
     <value>Ищу публичные объявления…</value>
   </data>
   <data name="CheckerEmpty" xml:space="preserve">
-    <value>Объявления с ценой не найдены. Проверьте лигу, аккаунт и цену публичной вкладки.</value>
+    <value>В этой лиге не найдено подходящих публичных объявлений.</value>
+  </data>
+  <data name="CheckerSearchComplex" xml:space="preserve">
+    <value>Trade отклонил поиск вкладок из-за сложности запроса (400).</value>
+  </data>
+  <data name="CheckerSearchRejected" xml:space="preserve">
+    <value>Trade отклонил запрос поиска вкладок (400).</value>
+  </data>
+  <data name="CheckerFetchRejected" xml:space="preserve">
+    <value>Trade отклонил запрос на загрузку объявлений (400).</value>
+  </data>
+  <data name="CheckerSearchNetwork" xml:space="preserve">
+    <value>Не удалось подключиться к Trade для поиска вкладок. Проверьте соединение.</value>
+  </data>
+  <data name="CheckerFetchNetwork" xml:space="preserve">
+    <value>Не удалось подключиться к Trade для загрузки объявлений. Проверьте соединение.</value>
+  </data>
+  <data name="CheckerSearchTimeout" xml:space="preserve">
+    <value>Время ожидания поиска вкладок истекло. Попробуйте позже.</value>
+  </data>
+  <data name="CheckerFetchTimeout" xml:space="preserve">
+    <value>Время ожидания загрузки объявлений истекло. Попробуйте позже.</value>
+  </data>
+  <data name="CheckerSearchInvalid" xml:space="preserve">
+    <value>Не удалось прочитать ответ поиска вкладок. Попробуйте позже.</value>
+  </data>
+  <data name="CheckerFetchInvalid" xml:space="preserve">
+    <value>Не удалось прочитать страницу объявлений. Попробуйте позже.</value>
   </data>
   <data name="CheckerReload" xml:space="preserve">
     <value>Лига изменилась. Загрузите вкладки заново.</value>
   </data>
   <data name="CheckerPartial" xml:space="preserve">
     <value>Неполная выдача</value>
+  </data>
+  <data name="CheckerExhausted" xml:space="preserve">
+    <value>HTTP 429. Проверка остановлена после двух повторов. Попробуйте через {0} с</value>
+  </data>
+  <data name="TradeSuspended" xml:space="preserve">
+    <value>HTTP 429. Автооценка приостановлена. Обновите цену профиля вручную</value>
   </data>
   <data name="CheckerStopped" xml:space="preserve">
     <value>Остановлено</value>
@@ -1128,5 +1178,52 @@
   </data>
   <data name="KayInstalling" xml:space="preserve">
     <value>Устанавливаю звуки Kay…</value>
+  </data>
+  <data name="CheckerForget" xml:space="preserve"><value>Очистить всю историю аккаунтов на этом ПК</value></data>
+  <data name="CheckerHistoryFailed" xml:space="preserve"><value>Не удалось обновить историю аккаунтов на этом ПК</value></data>
+  <data name="MechanicTrade" xml:space="preserve">
+    <value>Разрешить Trade для оверлея</value>
+  </data>
+  <data name="TipMechanicTrade" xml:space="preserve">
+    <value>Включите Trade для оверлея в настройках и нажмите «Сохранить». Оценка только по клавише точной цены. Само наведение не запускает поиск.</value>
+  </data>
+  <data name="TipGemTrade" xml:space="preserve">
+    <value>Разрешает автоматический поиск цен видимых камней Экспедиции. Нужен также Trade для оверлея в настройках. Нажмите «Сохранить». Оценки хранятся шесть часов.</value>
+  </data>
+  <data name="BrowserWarning" xml:space="preserve">
+    <value>Войдите в Trade, чтобы искать вкладки и проверять актуальные цены.</value>
+  </data>
+  <data name="BrowserLogin" xml:space="preserve">
+    <value>Войти в Trade</value>
+  </data>
+  <data name="BrowserRequired" xml:space="preserve">
+    <value>Войдите здесь, чтобы использовать Trade.</value>
+  </data>
+  <data name="BrowserExit" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="BrowserUnavailable" xml:space="preserve">
+    <value>Не удалось открыть сессию Trade. Проверьте WebView2 и повторите вход.</value>
+  </data>
+  <data name="BrowserReady" xml:space="preserve">
+    <value>Сессия Trade сохранена · WebView2</value>
+  </data>
+  <data name="BrowserActivate" xml:space="preserve">
+    <value>Использовать эту сессию</value>
+  </data>
+  <data name="BrowserHelp" xml:space="preserve">
+    <value>Войдите на официальном сайте. Для сохранения входа отметьте «Запомнить меня», затем подтвердите сессию выше.</value>
+  </data>
+  <data name="BrowserMissing" xml:space="preserve">
+    <value>Сессия не найдена. Завершите вход на сайте.</value>
+  </data>
+  <data name="TradeLogRequired" xml:space="preserve">
+    <value>Запрос не отправлен — не удалось записать журнал Trade</value>
+  </data>
+  <data name="TradeDisabled" xml:space="preserve">
+    <value>Trade для этой механики выключен</value>
+  </data>
+  <data name="TradeUnbound" xml:space="preserve">
+    <value>Назначьте клавишу точной цены в настройках</value>
   </data>
 </root>

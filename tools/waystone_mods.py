@@ -36,6 +36,11 @@ import tempfile
 import urllib.request
 from collections import defaultdict
 
+if __package__:
+    from . import trade_journal
+else:
+    import trade_journal
+
 TOOL = os.path.expanduser("~/.claude/tools/poe-dat/poe-dat.mjs")
 CSD = "data/statdescriptions/stat_descriptions.csd"
 TRADE_STATS = "https://www.pathofexile.com/api/trade2/data/stats"
@@ -147,13 +152,17 @@ def render(template, flags, low, high):
     return text, low, high
 
 
+def trade_stats():
+    request = urllib.request.Request(TRADE_STATS, headers={"User-Agent": "poe2pricer-tools (local)"})
+    return json.loads(trade_journal.read(request, "Mods", "Stats"))
+
+
 def trade_ids(path):
     if path:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     else:
-        with urllib.request.urlopen(urllib.request.Request(TRADE_STATS, headers={"User-Agent": "poe2pricer-tools (local)"})) as r:
-            data = json.load(r)
+        data = trade_stats()
     return {e["text"]: e["id"] for g in data["result"] if g["id"] == "explicit" for e in g["entries"]}
 
 

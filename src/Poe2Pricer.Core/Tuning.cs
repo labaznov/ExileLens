@@ -1401,11 +1401,5 @@ public static class Tuning
         public const double GlanceMatch = .80;
         public const int GlanceShrink = 4;
 
-        // A price the site did not answer (limit, no rates) is asked for again after this.
-        public static readonly TimeSpan AskAgainAfter = TimeSpan.FromSeconds(15);
-
-        // The trade site not asked (its limit, its refusal, a failure): asked again once it is
-        // free, but not sooner than this.
-        public static readonly TimeSpan TradeRetry = TimeSpan.FromSeconds(3);
     }
 }

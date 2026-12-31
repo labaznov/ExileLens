@@ -13,7 +13,8 @@ internal static class CheckerTradeTests
     public static async Task Run(Action<string, bool> check)
     {
         var site = new Market();
-        using var trade = new TradeClient(() => null, handler: site) { InPerson = () => true };
+        using var folder = new TradeBoundaryTests.Folder();
+        using var trade = new TradeClient(() => null, handler: site) { InPerson = () => true, Journal = folder.Journal };
         var tabs = await trade.TabsAsync("Standard", "Test#61", default);
         check("P1 §12 Discovery counts listed items by exact tab", tabs.Tabs.Count == 2 && tabs.Tabs["~price 73 divine"].Count == 10 && tabs.Tabs["Else"].Count == 1);
         check("P1 §13 Discovery fetches ten at a time and reports an incomplete search", tabs.Partial && site.Fetches == 2);

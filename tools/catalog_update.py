@@ -48,6 +48,11 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
+if __package__:
+    from . import trade_journal
+else:
+    import trade_journal
+
 NINJA = "https://poe.ninja"
 STATIC = "https://www.pathofexile.com/api/trade2/data/static"
 POECDN = "https://web.poecdn.com"
@@ -94,8 +99,14 @@ class Fetcher:
         if wait > 0:
             time.sleep(wait)
         req = urllib.request.Request(url, headers={"User-Agent": AGENT})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read()
+        if url == STATIC:
+            data = trade_journal.read(req, "Catalog", "Static")
+        elif trade_journal.is_trade(url):
+            raise ValueError("Unsupported Trade URL in catalog fetcher")
+        else:
+            opener = urllib.request.build_opener(trade_journal.Redirects())
+            with opener.open(req, timeout=60) as r:
+                data = r.read()
         self.last = time.monotonic()
         return data
 
